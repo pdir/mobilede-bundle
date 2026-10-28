@@ -52,7 +52,29 @@ class SitemapListener
                 continue;
             }
 
-            $event->addUrlToDefaultUrlSet(Environment::get('url').$this->getReaderPageLink($vehicle->alias, $readerPageId));
+            $url = rtrim(Environment::get('url'), '/')
+                . '/'
+                . ltrim($this->getReaderPageLink($vehicle->alias, $readerPageId), '/');
+
+            $this->addUrlToSitemap($event, $url);
         }
+    }
+
+    private function addUrlToSitemap(SitemapEvent $event, string $url): void
+    {
+        $sitemap = $event->getDocument();
+        $urlSet = $sitemap->childNodes->item(0);
+
+        if (null === $urlSet) {
+            return;
+        }
+
+        $loc = $sitemap->createElement('loc');
+        $loc->appendChild($sitemap->createTextNode($url));
+
+        $urlElement = $sitemap->createElement('url');
+        $urlElement->appendChild($loc);
+
+        $urlSet->appendChild($urlElement);
     }
 }
