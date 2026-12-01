@@ -91,7 +91,7 @@ class HooksListener
             $value = (string) $ad[$parts[2]];
 
             if (\in_array($parts[2], VehicleDataEncoder::HTML_FIELDS, true)) {
-                return VehicleDataEncoder::sanitizeHtml($value);
+                return VehicleDataEncoder::formatRichText($value);
             }
 
             // Return serialized values as comma separated list

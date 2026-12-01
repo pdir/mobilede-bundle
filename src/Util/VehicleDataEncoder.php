@@ -56,7 +56,7 @@ final class VehicleDataEncoder
             }
 
             if (\in_array($key, self::HTML_FIELDS, true)) {
-                $row[$key] = self::sanitizeHtml($value);
+                $row[$key] = self::formatRichText($value);
                 continue;
             }
 
@@ -109,6 +109,34 @@ final class VehicleDataEncoder
         }
 
         return self::encodeInsertTags(htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', false));
+    }
+
+    /**
+     * Formats a rich text field: HTML is sanitized, plain text (e.g. from the
+     * SysCara import) is encoded and its line breaks are converted to <br>.
+     */
+    public static function formatRichText(string|null $value): string
+    {
+        if (null === $value || '' === $value) {
+            return '';
+        }
+
+        if (self::containsHtml($value)) {
+            return self::sanitizeHtml($value);
+        }
+
+        $text = str_replace(["\r\n", "\r"], "\n", trim($value));
+
+        return nl2br(self::escape($text), false);
+    }
+
+    /**
+     * Returns true if the value contains HTML tags or comments. Texts like
+     * "Breite <2,3m" are not considered HTML.
+     */
+    public static function containsHtml(string $value): bool
+    {
+        return 1 === preg_match('#<(/?[a-z][a-z0-9]*(\s[^<>]*)?/?|!--)>#i', $value);
     }
 
     /**

@@ -76,4 +76,32 @@ class VehicleDataEncoderTest extends TestCase
         $this->assertSame('&quot;', $value['b']['c']);
         $this->assertSame('&lt;', $value['d']->e);
     }
+
+    public function testFormatsPlainTextWithLineBreaks(): void
+    {
+        $this->assertSame(
+            'Breite &lt;2,3m<br>' . "\n" . 'Zweite Zeile &amp; mehr<br>' . "\n" . '&#123;&#123;date&#125;&#125;',
+            VehicleDataEncoder::formatRichText("Breite <2,3m\r\nZweite Zeile & mehr\n{{date}}"),
+        );
+    }
+
+    public function testFormatsHtmlWithTheSanitizer(): void
+    {
+        $html = VehicleDataEncoder::formatRichText("<p>Zeile 1</p>\n<p onclick=\"x()\">Zeile 2<script>alert(1)</script></p>");
+
+        $this->assertStringContainsString('<p>Zeile 1</p>', $html);
+        $this->assertStringNotContainsString('<br', $html);
+        $this->assertStringNotContainsString('onclick', $html);
+        $this->assertStringNotContainsString('<script', $html);
+    }
+
+    public function testDetectsHtml(): void
+    {
+        $this->assertTrue(VehicleDataEncoder::containsHtml('<p>Text</p>'));
+        $this->assertTrue(VehicleDataEncoder::containsHtml('Text<br>Text'));
+        $this->assertTrue(VehicleDataEncoder::containsHtml('<img src="x" />'));
+        $this->assertFalse(VehicleDataEncoder::containsHtml('Breite <2,3m'));
+        $this->assertFalse(VehicleDataEncoder::containsHtml('a < b > c'));
+        $this->assertFalse(VehicleDataEncoder::containsHtml('Zeile 1\nZeile 2'));
+    }
 }

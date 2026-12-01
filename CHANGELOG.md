@@ -10,7 +10,8 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
-## Unreleased
+
+### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-01
 
 - [Security] The demo data import empties the vehicle table only via a POST request with a valid request token and only for administrators (CSRF protection).
 - [Security] The demo data SQL file is no longer executed. Only `INSERT INTO tl_vehicle` statements with literal values are parsed and inserted with prepared statements; only images are extracted from the archive.
@@ -29,6 +30,7 @@ Types of changes
 - [Changed] `VehicleModel::generateAliasByName()` ignores the record itself (`$excludeId`) and appends a counter instead of a random number.
 - [Changed] The "Sponsored by" link is only added in the free edition.
 - [Changed] Local images are shown in the list for all vehicle types.
+- [Changed] Plain text descriptions (e.g. from the SysCara import) are encoded and their line breaks are shown; HTML descriptions are sanitized.
 - [Removed] Unused classes `AdService`, `AdDataContainer`, `VehicleRepository`, `VehicleAccountRepository`, the unused template `be_mobilede_setup` and `.travis.yml`.
 - [Added] GitHub Actions workflow (PHPUnit, PHPStan, composer audit) and unit tests.
 
