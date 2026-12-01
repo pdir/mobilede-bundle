@@ -1,0 +1,52 @@
+{#
+    Image gallery of the detail page (CSS scroll snap, see vehicle-reader.js).
+
+    Mandatory variables:
+        @var array vehicle  formatted vehicle with "figures" (local images) and "images" (mobile.de API)
+#}
+
+{% use '@Contao/component/_figure.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block vehicle_gallery_component %}
+    {% set figures = vehicle.figures|default([]) %}
+    {% set api_images = vehicle.images|default([]) %}
+    {% set total = figures|length + api_images|length %}
+
+    {% if total == 0 %}
+        <figure class="vehicle-image vehicle-image--placeholder">
+            <img src="{{ asset('img/fahrzeugmanager_platzhalter.jpg', 'pdir_mobile_de') }}" alt="{{ 'pdirMobileDe.twig.placeholder_alt'|trans }}">
+        </figure>
+    {% else %}
+        <section class="vehicle-gallery" data-vehicle-gallery aria-roledescription="carousel" aria-label="{{ 'pdirMobileDe.twig.gallery'|trans }}">
+            <div class="vehicle-gallery__track" data-vehicle-gallery-track tabindex="0">
+                {% for figure in figures %}
+                    <div class="vehicle-gallery__slide" role="group" aria-roledescription="slide" aria-label="{{ 'pdirMobileDe.twig.gallery_image'|trans([loop.index, total]) }}">
+                        {{ block('figure_component') }}
+                    </div>
+                {% endfor %}
+                {% for sizes in api_images %}
+                    {% set index = figures|length + loop.index %}
+                    {% set src = sizes.xl ?? sizes.l ?? sizes.xxl ?? sizes.m ?? sizes|first %}
+                    {% set srcset = [] %}
+                    {% for size, density in {xl: '1x', xxl: '2x'} %}
+                        {% if sizes[size] is defined %}{% set srcset = srcset|merge([sizes[size] ~ ' ' ~ density]) %}{% endif %}
+                    {% endfor %}
+                    <div class="vehicle-gallery__slide" role="group" aria-roledescription="slide" aria-label="{{ 'pdirMobileDe.twig.gallery_image'|trans([index, total]) }}">
+                        <figure class="vehicle-image">
+                            <img src="{{ src }}"{% if srcset|length > 1 %} srcset="{{ srcset|join(', ') }}"{% endif %} alt="{{ vehicle.name }}"{% if index > 1 %} loading="lazy"{% endif %} decoding="async">
+                        </figure>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if total > 1 %}
+                <div class="vehicle-gallery__controls">
+                    <button type="button" class="vehicle-gallery__prev" data-vehicle-gallery-prev aria-label="{{ 'pdirMobileDe.twig.gallery_prev'|trans }}">‹</button>
+                    <span class="vehicle-gallery__status" data-vehicle-gallery-status aria-live="polite">1 / {{ total }}</span>
+                    <button type="button" class="vehicle-gallery__next" data-vehicle-gallery-next aria-label="{{ 'pdirMobileDe.twig.gallery_next'|trans }}">›</button>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

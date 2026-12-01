@@ -1,0 +1,34 @@
+{#
+    Vehicle price (gross, net and pseudo price).
+
+    Mandatory variables:
+        @var array vehicle  formatted vehicle (see VehicleFormatter::formatPrice())
+
+    Optional variables:
+        @var bool show_gross_price
+        @var bool show_net_price
+#}
+
+{% block vehicle_price_component %}
+    {% set price = vehicle.price %}
+    {% set show_gross = show_gross_price ?? true %}
+    {% set show_net = show_net_price ?? false %}
+
+    {% if price.gross and (show_gross or show_net) %}
+        <div class="vehicle-price">
+            {% if show_gross %}
+                <p class="vehicle-price__gross">
+                    <span class="vehicle-price__amount">{{ price.gross }}</span>
+                    {% if price.pseudo %}<del class="vehicle-price__pseudo">{{ price.pseudo }}</del>{% endif %}
+                    {% if price.grossLabel %}<span class="vehicle-price__label">{{ price.grossLabel }}</span>{% endif %}
+                </p>
+            {% endif %}
+            {% if show_net and price.net %}
+                <p class="vehicle-price__net">
+                    <span class="vehicle-price__amount">{{ price.net }}</span>
+                    <span class="vehicle-price__label">{{ price.netLabel }}</span>
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

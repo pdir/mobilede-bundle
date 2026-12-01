@@ -1,0 +1,34 @@
+{#
+    Vehicle detail page (redesign): the price, the most important facts and the
+    contact options are shown in a sticky sidebar.
+#}
+
+{% extends '@Contao/content_element/vehicle_reader.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% set layout = 'redesign' %}
+
+{% block vehicle_header %}
+    <header class="vehicle-reader__header">
+        <h1 class="vehicle-reader__title">{{ vehicle.name }}</h1>
+        {% if vehicle.facts.firstRegistration is defined or vehicle.facts.mileage is defined %}
+            <p class="vehicle-reader__subtitle">
+                {{ [vehicle.facts.firstRegistration.value ?? null, vehicle.facts.mileage.value ?? null, vehicle.facts.power.value ?? null]|filter(v => v)|join(' · ') }}
+            </p>
+        {% endif %}
+    </header>
+{% endblock %}
+
+{% block vehicle_facts %}
+    <section class="vehicle-reader__section vehicle-reader__summary">
+        {% with {show_gross_price: true, show_net_price: vehicle.price.net != ''} %}{{ block('vehicle_price_component') }}{% endwith %}
+        <dl class="vehicle-facts vehicle-facts--tiles">
+            {% for key, fact in vehicle.facts %}
+                <div class="vehicle-facts__item vehicle-facts__item--{{ key }}">
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </section>
+{% endblock %}

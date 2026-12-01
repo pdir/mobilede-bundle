@@ -55,3 +55,6 @@ $GLOBALS['TL_LANG']['tl_content']['pdirVehicleReaderForm'] = ['Contact form', 'H
 
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterWhereInvalid'] = 'Invalid condition: %s Only column names of the vehicle table, values, comparison operators, AND/OR/NOT, IN, LIKE, BETWEEN, IS NULL and parentheses are allowed.';
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterWhereAdminOnly'] = 'Only administrators may change the SQL condition.';
+
+$GLOBALS['TL_LANG']['tl_content']['pdirVehicleRenderer'] = ['Rendering', 'Twig templates use the new layout without jQuery and are prepared for Contao 6. The legacy templates (.html5) will be removed in version 4.'];
+$GLOBALS['TL_LANG']['tl_content']['pdirVehicleRendererOptions'] = ['twig' => 'Twig (recommended)', 'legacy' => 'Legacy (.html5, deprecated)'];

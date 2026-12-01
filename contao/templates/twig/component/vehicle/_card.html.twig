@@ -1,0 +1,79 @@
+{#
+    A vehicle in the list. The data-* attributes are used by the filters
+    (vehicle-list.js) and must be kept when overriding the block.
+
+    Mandatory variables:
+        @var array vehicle  formatted vehicle (see VehicleFormatter::formatListItem())
+
+    Optional variables:
+        @var string card_headline_tag  default: h3
+        @var array  card_facts         keys of vehicle.facts to show
+        @var bool   show_gross_price
+        @var bool   show_net_price
+#}
+
+{% use '@Contao/component/vehicle/_image.html.twig' %}
+{% use '@Contao/component/vehicle/_price.html.twig' %}
+{% use '@Contao/component/vehicle/_environment.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block vehicle_card_component %}
+    {% set card_attributes = attrs()
+        .addClass(['vehicle-card', 'vehicle-card--' ~ (vehicle.type ?: 'man')])
+        .set('data-vehicle-item')
+        .set('data-price', vehicle.sort.price)
+        .set('data-power', vehicle.sort.power)
+        .set('data-mileage', vehicle.sort.mileage)
+        .set('data-title', vehicle.name)
+        .set('data-account', vehicle.account)
+        .mergeWith(card_attributes|default)
+    %}
+    {% for facet, value in vehicle.facets %}
+        {% set card_attributes = card_attributes.set('data-facet-' ~ facet, value) %}
+    {% endfor %}
+
+    <article{{ card_attributes }}>
+        {% block vehicle_card_inner %}
+            {% block vehicle_card_image %}
+                <div class="vehicle-card__image">{{ block('vehicle_image_component') }}</div>
+            {% endblock %}
+
+            <div class="vehicle-card__body">
+                {% block vehicle_card_title %}
+                    {% set headline_tag = card_headline_tag|default('h3') %}
+                    <{{ headline_tag }} class="vehicle-card__title">
+                        {% if vehicle.url %}
+                            <a href="{{ vehicle.url }}" class="vehicle-card__link">{{ vehicle.name }}</a>
+                        {% else %}
+                            {{ vehicle.name }}
+                        {% endif %}
+                    </{{ headline_tag }}>
+                {% endblock %}
+
+                {% block vehicle_card_price %}
+                    {{ block('vehicle_price_component') }}
+                {% endblock %}
+
+                {% block vehicle_card_facts %}
+                    {% set facts = card_facts|default(['power', 'fuel', 'gearbox', 'firstRegistration', 'mileage']) %}
+                    <dl class="vehicle-facts">
+                        {% for key in facts %}
+                            {% if vehicle.facts[key] is defined %}
+                                <div class="vehicle-facts__item vehicle-facts__item--{{ key }}">
+                                    <dt>{{ vehicle.facts[key].label }}</dt>
+                                    <dd>{{ vehicle.facts[key].value }}</dd>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </dl>
+                {% endblock %}
+
+                {% block vehicle_card_environment %}
+                    {{ block('vehicle_environment_summary') }}
+                {% endblock %}
+
+                {% block vehicle_card_actions %}{% endblock %}
+            </div>
+        {% endblock %}
+    </article>
+{% endblock %}

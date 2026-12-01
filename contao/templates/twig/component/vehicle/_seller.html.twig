@@ -1,0 +1,54 @@
+{#
+    Seller of a mobile.de vehicle.
+
+    Mandatory variables:
+        @var array vehicle  formatted vehicle (see VehicleFormatter::formatSeller())
+#}
+
+{% trans_default_domain 'contao_default' %}
+
+{% block vehicle_seller_component %}
+    {% set seller = vehicle.seller %}
+
+    {% if seller %}
+        <section class="vehicle-seller">
+            <h2>{{ 'pdirMobileDe.field_keys.headline-seller'|trans }}</h2>
+
+            {% if seller.logo %}
+                <p class="vehicle-seller__logo"><img src="{{ seller.logo }}" alt="{{ 'pdirMobileDe.twig.seller_logo'|trans([seller.companyName]) }}" loading="lazy"></p>
+            {% endif %}
+
+            <address class="vehicle-seller__address">
+                {% if seller.companyName %}<strong>{{ seller.companyName }}</strong><br>{% endif %}
+                {% if seller.street %}{{ seller.street }}<br>{% endif %}
+                {{ seller.zipcode }} {{ seller.city }}
+            </address>
+
+            <ul class="vehicle-seller__contact">
+                {% for phone in seller.phones %}
+                    <li class="vehicle-seller__phone">
+                        <span class="vehicle-seller__label">{{ 'pdirMobileDe.twig.phone'|trans }}:</span>
+                        <a href="tel:{{ phone.tel }}">{{ phone.display }}</a>
+                    </li>
+                {% endfor %}
+                {% if seller.email %}
+                    {# The address has been validated in the VehicleFormatter #}
+                    {% set email = seller.email|encode_email %}
+                    <li class="vehicle-seller__email">
+                        <span class="vehicle-seller__label">{{ 'pdirMobileDe.twig.email'|trans }}:</span>
+                        <a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;{{ email|raw }}">{{ email|raw }}</a>
+                    </li>
+                {% endif %}
+                {% if seller.homepage %}
+                    <li class="vehicle-seller__website">
+                        <a href="{{ seller.homepage }}" target="_blank" rel="noopener noreferrer">{{ 'pdirMobileDe.twig.website'|trans }}</a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            {% if seller.since %}
+                <p class="vehicle-seller__since">{{ 'pdirMobileDe.field_keys.seller-since'|trans }} {{ seller.since|date('d.m.Y') }}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

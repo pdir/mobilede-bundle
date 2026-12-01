@@ -1,0 +1,181 @@
+{#
+    Vehicle detail page (classic layout).
+
+    Variables:
+        @var array       vehicle   formatted vehicle (VehicleFormatter::formatDetail() + figures, ground_plan)
+        @var int         form      ID of the contact form (0 = none)
+        @var array       settings
+        @var array|null  debug     only set for logged in back end users
+#}
+
+{% extends '@Contao/content_element/_base.html.twig' %}
+{% use '@Contao/component/vehicle/_price.html.twig' %}
+{% use '@Contao/component/vehicle/_environment.html.twig' %}
+{% use '@Contao/component/vehicle/_gallery.html.twig' %}
+{% use '@Contao/component/vehicle/_seller.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% set layout = layout|default('classic') %}
+
+{% set attributes = attrs()
+    .addClass(['vehicle-reader', 'vehicle-reader--' ~ layout, 'vehicle-reader--' ~ (vehicle.type ?: 'man')])
+    .set('data-vehicle-reader')
+    .mergeWith(attributes|default)
+%}
+
+{% block content %}
+    {% block vehicle_back %}
+        <p class="vehicle-reader__back" data-vehicle-back hidden><a href="#">{{ 'pdirMobileDe.field_keys.back'|trans }}</a></p>
+    {% endblock %}
+
+    {% block vehicle_header %}
+        <header class="vehicle-reader__header">
+            <h1 class="vehicle-reader__title">{{ vehicle.name }}</h1>
+            {% with {show_gross_price: true, show_net_price: vehicle.price.net != ''} %}{{ block('vehicle_price_component') }}{% endwith %}
+        </header>
+    {% endblock %}
+
+    <div class="vehicle-reader__layout">
+        <div class="vehicle-reader__main">
+            {% block vehicle_gallery %}
+                {{ block('vehicle_gallery_component') }}
+            {% endblock %}
+
+            {% block vehicle_description %}
+                {% if vehicle.description %}
+                    <section class="vehicle-reader__section vehicle-description">
+                        <h2>{{ 'pdirMobileDe.field_keys.headline-description'|trans }}</h2>
+                        {# Sanitized in VehicleDataEncoder::formatRichText() #}
+                        <div class="rte">{{ vehicle.description|raw }}</div>
+                    </section>
+                {% endif %}
+            {% endblock %}
+
+            {% block vehicle_data %}
+                <section class="vehicle-reader__section">
+                    <h2>{{ 'pdirMobileDe.field_keys.headline-specifics'|trans }}</h2>
+                    <dl class="vehicle-data">
+                        {{ block('vehicle_environment_component') }}
+                        {% for specific in vehicle.specifics %}
+                            <div class="vehicle-data__row vehicle-data__row--{{ specific.key }}">
+                                <dt>{{ specific.label }}</dt>
+                                <dd>{{ specific.value }}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                </section>
+            {% endblock %}
+
+            {% block vehicle_co2_label %}
+                {{ block('vehicle_co2_label_component') }}
+            {% endblock %}
+
+            {% block vehicle_ground_plan %}
+                {% if vehicle.ground_plan %}
+                    <section class="vehicle-reader__section vehicle-ground-plan">
+                        <h2>{{ 'pdirMobileDe.twig.ground_plan'|trans }}</h2>
+                        {% with {figure: vehicle.ground_plan} %}{{ block('figure_component') }}{% endwith %}
+                    </section>
+                {% endif %}
+            {% endblock %}
+
+            {% block vehicle_features %}
+                {% if vehicle.features %}
+                    <section class="vehicle-reader__section vehicle-features">
+                        <h2>{{ 'pdirMobileDe.field_keys.headline-features'|trans }}</h2>
+                        <ul class="vehicle-features__list">
+                            {% for feature in vehicle.features %}
+                                <li class="vehicle-features__item vehicle-features__item--{{ feature.key|lower }}">{{ feature.label }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            {% endblock %}
+        </div>
+
+        <aside class="vehicle-reader__aside">
+            {% block vehicle_facts %}
+                <section class="vehicle-reader__section vehicle-reader__facts">
+                    <h2>{{ 'pdirMobileDe.field_keys.headline-technical-specifics'|trans }}</h2>
+                    <dl class="vehicle-facts">
+                        {% for key, fact in vehicle.facts %}
+                            <div class="vehicle-facts__item vehicle-facts__item--{{ key }}">
+                                <dt>{{ fact.label }}</dt>
+                                <dd>{{ fact.value }}</dd>
+                            </div>
+                        {% endfor %}
+                        {% if vehicle.inventoryKey %}
+                            <div class="vehicle-facts__item vehicle-facts__item--inventory-key">
+                                <dt>{{ 'pdirMobileDe.twig.inventory_key'|trans }}</dt>
+                                <dd>{{ vehicle.inventoryKey }}</dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </section>
+            {% endblock %}
+
+            {% block vehicle_seller %}
+                {{ block('vehicle_seller_component') }}
+            {% endblock %}
+
+            {% block vehicle_form %}
+                {% if form %}
+                    <section class="vehicle-reader__section vehicle-form">
+                        <h2>{{ 'pdirMobileDe.field_keys.headline-contact-form'|trans }}</h2>
+                        {{ insert_tag('insert_form::' ~ form) }}
+                    </section>
+                {% endif %}
+            {% endblock %}
+        </aside>
+    </div>
+
+    {% block vehicle_footnotes %}
+        {{ block('vehicle_footnotes_component') }}
+    {% endblock %}
+
+    {% if debug %}
+        <details class="vehicle-debug">
+            <summary>Debug</summary>
+            <p>Version {{ debug.version }}</p>
+            <pre>{{ debug.data|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre>
+        </details>
+    {% endif %}
+{% endblock %}
+
+{% block metadata %}
+    {# Imported values are plain text; tags are removed, because the JSON-LD is output without JSON_HEX_TAG #}
+    {% set offer = vehicle.price.amount is not null ? {
+        '@type': 'Offer',
+        price: vehicle.price.amount,
+        priceCurrency: vehicle.price.currency,
+        availability: 'https://schema.org/InStock',
+    } : null %}
+    {% do add_schema_org({
+        '@type': 'Car',
+        identifier: '#/schema/vehicle/' ~ vehicle.id,
+        name: vehicle.name|striptags,
+        brand: vehicle.facets.make is defined ? {'@type': 'Brand', name: vehicle.facets.make|striptags} : null,
+        model: vehicle.facets.model is defined ? vehicle.facets.model|striptags : null,
+        fuelType: vehicle.facts.fuel is defined ? vehicle.facts.fuel.value|striptags : null,
+        vehicleTransmission: vehicle.facts.gearbox is defined ? vehicle.facts.gearbox.value|striptags : null,
+        mileageFromOdometer: vehicle.sort.mileage ? {'@type': 'QuantitativeValue', value: vehicle.sort.mileage, unitCode: 'KMT'} : null,
+        image: vehicle.images|map(sizes => sizes.xl ?? sizes.l ?? sizes|first)|slice(0, 5),
+        offers: offer,
+    }|filter(value => value is not null and value is not same as([]))) %}
+{% endblock %}
+
+{% block style %}
+    {% if settings.add_css %}
+        {% add 'pdir_vehicle_css' to stylesheets %}
+            <link rel="stylesheet" href="{{ asset('css/vehicle.css', 'pdir_mobile_de') }}">
+        {% endadd %}
+    {% endif %}
+{% endblock %}
+
+{% block script %}
+    {% if settings.add_js %}
+        {% add 'pdir_vehicle_reader_js' to body %}
+            <script src="{{ asset('js/vehicle-reader.js', 'pdir_mobile_de') }}" defer></script>
+        {% endadd %}
+    {% endif %}
+{% endblock %}

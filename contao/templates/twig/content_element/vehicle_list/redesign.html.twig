@@ -1,0 +1,33 @@
+{#
+    Vehicle list (redesign): cards with a data list and a button to the vehicle.
+#}
+
+{% extends '@Contao/content_element/vehicle_list.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% set layout = 'redesign' %}
+
+{% block vehicle_card_title %}
+    <h3 class="vehicle-card__title">{{ vehicle.name }}</h3>
+{% endblock %}
+
+{% block vehicle_card_inner %}
+    {{ block('vehicle_card_image') }}
+    <div class="vehicle-card__body">
+        {{ block('vehicle_card_title') }}
+        {{ block('vehicle_card_price') }}
+        {% with {card_facts: ['power', 'fuel', 'gearbox', 'firstRegistration', 'mileage', 'condition']} %}
+            {{ block('vehicle_card_facts') }}
+        {% endwith %}
+        {{ block('vehicle_card_environment') }}
+        {{ block('vehicle_card_actions') }}
+    </div>
+{% endblock %}
+
+{% block vehicle_card_actions %}
+    {% if vehicle.url %}
+        <a href="{{ vehicle.url }}" class="vehicle-card__button vehicle-card__link">
+            {{ 'pdirMobileDe.twig.to_vehicle'|trans }}<span class="invisible"> – {{ vehicle.name }}</span>
+        </a>
+    {% endif %}
+{% endblock %}

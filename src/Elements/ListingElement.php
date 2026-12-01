@@ -41,6 +41,9 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Provide methods to render content element "vehicle listing".
  *
+ * @deprecated since 3.11, will be removed in version 4; use the Twig renderer
+ *             (Pdir\MobileDeBundle\Controller\ContentElement\VehicleListController)
+ *
  * @property string $pdirVehicleFilterFields
  * @property string $pdirVehicleFilterSort
  * @property string $pdirVehicleFilterWhere

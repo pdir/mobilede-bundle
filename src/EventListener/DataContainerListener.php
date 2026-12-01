@@ -25,7 +25,10 @@ use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\Database;
 use Contao\DataContainer;
 use Contao\System;
+use Pdir\MobileDeBundle\Controller\ContentElement\VehicleListController;
+use Pdir\MobileDeBundle\Controller\ContentElement\VehicleReaderController;
 use Pdir\MobileDeBundle\Model\VehicleAccountModel;
+use Pdir\MobileDeBundle\Vehicle\VehicleRenderer;
 use Pdir\MobileDeBundle\Module\MobileDeSetup;
 use Pdir\MobileDeBundle\Util\WhereClauseValidator;
 use Pdir\MobileDeSyncBundle\Module\Sync;
@@ -84,6 +87,41 @@ class DataContainerListener
         }
 
         return $value;
+    }
+
+    /**
+     * Shows the template fields of the selected renderer (Twig or legacy).
+     */
+    #[AsCallback(table: 'tl_content', target: 'config.onload')]
+    public function adjustRendererPalettes(DataContainer|null $dc = null): void
+    {
+        if (null === $dc || !$dc->id) {
+            return;
+        }
+
+        $record = $dc->getCurrentRecord();
+
+        if (!\is_array($record) || !\in_array($record['type'] ?? null, [VehicleListController::TYPE, VehicleReaderController::TYPE], true)) {
+            return;
+        }
+
+        $palette = &$GLOBALS['TL_DCA']['tl_content']['palettes'][$record['type']];
+
+        if (VehicleRenderer::isTwig($record)) {
+            // The Twig variants are selected in the customTpl field
+            $palette = str_replace(',pdir_md_listTemplate,pdir_md_itemTemplate', '', $palette);
+
+            return;
+        }
+
+        if (VehicleListController::TYPE === $record['type']) {
+            $palette = str_replace(',customTpl', '', $palette);
+
+            return;
+        }
+
+        // Legacy reader: offer the legacy templates (ce_mobilede_reader_*)
+        $GLOBALS['TL_DCA']['tl_content']['fields']['customTpl']['options_callback'] = static fn (): array => Controller::getTemplateGroup('ce_mobilede_reader_', [], 'ce_mobilede_reader');
     }
 
     /**

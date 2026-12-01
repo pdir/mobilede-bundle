@@ -35,6 +35,10 @@ use Pdir\MobileDeBundle\Module\MobileDeSetup;
 use Pdir\MobileDeBundle\Util\VehicleDataEncoder;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * @deprecated since 3.11, will be removed in version 4; use the Twig renderer
+ *             (Pdir\MobileDeBundle\Controller\ContentElement\VehicleReaderController)
+ */
 class ReaderElement extends ContentElement
 {
     /**

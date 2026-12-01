@@ -1,0 +1,159 @@
+{#
+    Consumption and emission values according to the Pkw-EnVKV, the CO₂ label
+    and the footnotes.
+
+    Mandatory variables:
+        @var array vehicle  formatted vehicle (see VehicleFormatter::formatEnvironment())
+#}
+
+{% trans_default_domain 'contao_default' %}
+
+{# Short version for the list #}
+{% block vehicle_environment_summary %}
+    {% set environment = vehicle.environment %}
+    {% set fuel = environment.fuelConsumption %}
+    {% set power = environment.powerConsumption %}
+
+    {% if environment.values or environment.co2Class or fuel.items or power.items %}
+        <dl class="vehicle-environment vehicle-environment--summary">
+            {% if environment.values.wltpConsumptionPowerCombinedWeighted is defined and environment.values.wltpConsumptionFuelCombinedWeighted is defined %}
+                <div>
+                    <dt>{{ environment.values.wltpConsumptionPowerCombinedWeighted.label }}</dt>
+                    <dd>{{ environment.values.wltpConsumptionPowerCombinedWeighted.value }} kWh/100km + {{ environment.values.wltpConsumptionFuelCombinedWeighted.value }} l/100km</dd>
+                </div>
+            {% endif %}
+            {% if environment.values.co2Emission is defined %}
+                <div>
+                    <dt>{{ environment.values.co2Emission.label }}</dt>
+                    <dd>{{ environment.values.co2Emission.value }} {{ environment.values.co2Emission.unit }}</dd>
+                </div>
+            {% endif %}
+            {% if environment.co2Class %}
+                <div>
+                    <dt>{{ environment.co2Class.label }}</dt>
+                    <dd>{{ environment.co2Class.value }}{% if environment.co2Class.discharged %}, {{ environment.co2Class.discharged }} ({{ environment.co2Class.dischargedMode }}){% endif %}</dd>
+                </div>
+            {% endif %}
+            {% if environment.values.powerConsumption is defined %}
+                <div>
+                    <dt>{{ environment.values.powerConsumption.label }}</dt>
+                    <dd>{{ environment.values.powerConsumption.value }} {{ environment.values.powerConsumption.unit }}</dd>
+                </div>
+            {% endif %}
+            {% for consumption in [fuel, power] %}
+                {% if consumption.items %}
+                    <div>
+                        <dt>{{ consumption.label }} ({{ consumption.unit }})</dt>
+                        <dd>{% for item in consumption.items %}<span>{{ item.value }} ({{ item.label }})</span>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </dl>
+    {% endif %}
+{% endblock %}
+
+{# Full version for the detail page #}
+{% block vehicle_environment_component %}
+    {% set environment = vehicle.environment %}
+
+    {% for key, value in environment.values %}
+        <div class="vehicle-data__row vehicle-data__row--{{ key }}">
+            <dt>{{ value.label }}{% if value.footnote|default %}<sup>{{ value.footnote }}</sup>{% endif %}</dt>
+            <dd>{{ value.value }}{% if value.unit %} {{ value.unit }}{% endif %}</dd>
+        </div>
+    {% endfor %}
+
+    {% if environment.co2Class %}
+        <div class="vehicle-data__row vehicle-data__row--co2-class">
+            <dt>{{ environment.co2Class.label }}</dt>
+            <dd>{{ environment.co2Class.value }}</dd>
+        </div>
+        {% if environment.co2Class.discharged %}
+            <div class="vehicle-data__row vehicle-data__row--co2-class-discharged">
+                <dt>{{ environment.co2Class.dischargedLabel }}</dt>
+                <dd>{{ environment.co2Class.discharged }}</dd>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% for key, consumption in {fuel: environment.fuelConsumption, power: environment.powerConsumption} %}
+        {% if consumption.items %}
+            <div class="vehicle-data__row vehicle-data__row--consumption-{{ key }}">
+                <dt>{{ consumption.label }}<sup>1</sup></dt>
+                <dd>
+                    {% for item in consumption.items %}
+                        {{ item.value }} {{ consumption.unit }} ({{ item.label }}){% if not loop.last %}<br>{% endif %}
+                    {% endfor %}
+                </dd>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {% for key, cost in environment.costs %}
+        <div class="vehicle-data__row vehicle-data__row--cost-{{ key }}">
+            <dt>{{ cost.label }}</dt>
+            <dd>{{ cost.value }}</dd>
+        </div>
+    {% endfor %}
+
+    {% if environment.co2Costs %}
+        <div class="vehicle-data__row vehicle-data__row--co2-costs">
+            <dt>{{ 'pdirMobileDe.co2costs'|trans }}<sup>1</sup> <sup>2</sup></dt>
+            <dd>
+                {% for cost in environment.co2Costs %}
+                    {{ cost.value }} ({{ cost.label }}){% if not loop.last %}<br>{% endif %}
+                {% endfor %}
+            </dd>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{# CO₂ label (classes A to G) #}
+{% block vehicle_co2_label_component %}
+    {% set co2_class = vehicle.environment.co2Class %}
+
+    {% if co2_class %}
+        <figure class="vehicle-co2-label{% if co2_class.discharged %} vehicle-co2-label--discharged{% endif %}">
+            <figcaption class="vehicle-co2-label__caption">
+                <strong>{{ 'pdirMobileDe.twig.co2_efficiency'|trans }}</strong>
+                <span>{{ 'pdirMobileDe.twig.co2_efficiency_description'|trans }}</span>
+            </figcaption>
+            <div class="vehicle-co2-label__chart">
+                <ol class="vehicle-co2-label__scale">
+                    {% for class in ['A', 'B', 'C', 'D', 'E', 'F', 'G'] %}
+                        <li class="vehicle-co2-label__class vehicle-co2-label__class--{{ class|lower }}">
+                            <span class="vehicle-co2-label__bar">{{ class }}</span>
+                            <span class="vehicle-co2-label__result">
+                                {% if class == co2_class.value %}
+                                    <span class="vehicle-co2-label__indicator" title="{{ co2_class.label }}">{{ class }}</span>
+                                {% endif %}
+                            </span>
+                            {% if co2_class.discharged %}
+                                <span class="vehicle-co2-label__result">
+                                    {% if class == co2_class.discharged %}
+                                        <span class="vehicle-co2-label__indicator" title="{{ co2_class.dischargedLabel }}">{{ class }}</span>
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+                <p class="vehicle-co2-label__legend">
+                    <span>{{ co2_class.mode }}</span>
+                    {% if co2_class.discharged %}<span>{{ co2_class.dischargedMode }}</span>{% endif %}
+                </p>
+            </div>
+        </figure>
+    {% endif %}
+{% endblock %}
+
+{# The footnotes come from the language files and contain HTML #}
+{% block vehicle_footnotes_component %}
+    {% if vehicle.environment.footnotes %}
+        <div class="vehicle-footnotes">
+            {% for footnote in vehicle.environment.footnotes %}
+                <p>{{ footnote|raw }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

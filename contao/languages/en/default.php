@@ -147,3 +147,47 @@ $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['headline-features'] = 'Featur
 $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['headline-technical-specifics'] = 'Technical Specifics';
 $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['headline-seller'] = 'Seller';
 $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['headline-contact-form'] = 'Contact Form';
+
+/*
+ * Twig templates
+ */
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_toggle'] = 'Advanced search';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_reset'] = 'Reset filters';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_submit'] = 'Show vehicles';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_all'] = 'Show all';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_count'] = '%s of %s vehicles';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_from'] = 'from';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_to'] = 'to';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_make'] = 'Make';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_model'] = 'Model';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_category'] = 'Vehicle type';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_fuel'] = 'Fuel';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_gearbox'] = 'Transmission';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_usage'] = 'Usage type';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['filter_color'] = 'Color';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['range_price'] = 'Price';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['range_power'] = 'Power (kW)';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['range_mileage'] = 'Mileage';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort'] = 'Sort by';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort_original'] = 'Recommended';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort_price_asc'] = 'Price ascending';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort_price_desc'] = 'Price descending';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort_title'] = 'Name';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort_power_desc'] = 'Power';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['sort_mileage_asc'] = 'Mileage';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['to_vehicle'] = 'View vehicle';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['placeholder_alt'] = 'No vehicle image available';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['gallery'] = 'Image gallery';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['gallery_prev'] = 'Previous image';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['gallery_next'] = 'Next image';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['gallery_image'] = 'Image %s of %s';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['ground_plan'] = 'Floor plan';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['environment'] = 'Consumption and emissions';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['costs'] = 'Costs';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['co2_efficiency'] = 'CO₂ efficiency';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['co2_efficiency_description'] = 'Determined on the basis of the measured CO₂ emissions, taking into account the mass of the vehicle.';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['phone'] = 'Phone';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['email'] = 'Email';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['website'] = 'Website';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['seller_logo'] = 'Logo of %s';
+$GLOBALS['TL_LANG']['pdirMobileDe']['twig']['inventory_key'] = 'Internal number';

@@ -1,0 +1,30 @@
+{#
+    Main image of a vehicle: a local image (figure), an image of the mobile.de
+    API or a placeholder.
+
+    Mandatory variables:
+        @var array vehicle  formatted vehicle
+#}
+
+{% use '@Contao/component/_figure.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% block vehicle_image_component %}
+    {% if vehicle.figure|default %}
+        {% with {figure: vehicle.figure} %}{{ block('figure_component') }}{% endwith %}
+    {% elseif vehicle.images|default([])|length %}
+        {% set sizes = vehicle.images|first %}
+        {% set src = sizes.l ?? sizes.xl ?? sizes.m ?? sizes.xxl ?? sizes.s ?? sizes|first %}
+        {% set srcset = [] %}
+        {% for size, density in {l: '1x', xl: '1.5x', xxl: '2x'} %}
+            {% if sizes[size] is defined %}{% set srcset = srcset|merge([sizes[size] ~ ' ' ~ density]) %}{% endif %}
+        {% endfor %}
+        <figure class="vehicle-image">
+            <img src="{{ src }}"{% if srcset|length > 1 %} srcset="{{ srcset|join(', ') }}"{% endif %} alt="{{ vehicle.name }}" loading="lazy" decoding="async">
+        </figure>
+    {% else %}
+        <figure class="vehicle-image vehicle-image--placeholder">
+            <img src="{{ asset('img/fahrzeugmanager_platzhalter.jpg', 'pdir_mobile_de') }}" alt="{{ 'pdirMobileDe.twig.placeholder_alt'|trans }}" loading="lazy" decoding="async">
+        </figure>
+    {% endif %}
+{% endblock %}

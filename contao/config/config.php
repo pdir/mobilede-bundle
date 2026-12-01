@@ -23,8 +23,6 @@ declare(strict_types=1);
 use Contao\ArrayUtil;
 use Contao\Combiner;
 use Contao\System;
-use Pdir\MobileDeBundle\Elements\ListingElement;
-use Pdir\MobileDeBundle\Elements\ReaderElement;
 use Pdir\MobileDeBundle\Model\VehicleModel;
 use Pdir\MobileDeBundle\Model\VehicleAccountModel;
 use Pdir\MobileDeBundle\Module\MobileDeSetup;
@@ -33,10 +31,9 @@ use Symfony\Component\HttpFoundation\Request;
 $assetsDir = 'bundles/pdirmobilede';
 
 /*
- * Add content element.
+ * The content elements "mobileDeList" and "mobileDeReader" are registered as
+ * fragment controllers (see Pdir\MobileDeBundle\Controller\ContentElement).
  */
-$GLOBALS['TL_CTE']['includes']['mobileDeList'] = ListingElement::class;
-$GLOBALS['TL_CTE']['includes']['mobileDeReader'] = ReaderElement::class;
 
 /*
 * Backend modules

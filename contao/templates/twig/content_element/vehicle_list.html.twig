@@ -1,0 +1,79 @@
+{#
+    Vehicle list (classic layout).
+
+    Variables:
+        @var array       vehicles           formatted vehicles (VehicleFormatter::formatListItem() + url, figure, ground_plan)
+        @var array       filters            see VehicleFilterBuilder::build()
+        @var array       settings           see VehicleListController
+        @var string      no_result_message
+        @var array|null  debug              only set for logged in back end users
+#}
+
+{% extends '@Contao/content_element/_base.html.twig' %}
+{% use '@Contao/component/vehicle/_filters.html.twig' %}
+{% use '@Contao/component/vehicle/_card.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{% set searchable = false %}
+{% set list_id = 'vehicle-list-' ~ data.id %}
+{% set layout = layout|default('classic') %}
+
+{% set attributes = attrs()
+    .addClass(['vehicle-list', 'vehicle-list--' ~ layout])
+    .addClass('vehicle-list--only-filter', settings.only_filter)
+    .set('data-vehicle-list')
+    .set('data-combine-filters', settings.combine_filters ? 'true' : null)
+    .set('data-shuffle', settings.shuffle ? 'true' : null)
+    .mergeWith(attributes|default)
+%}
+
+{% block content %}
+    {% if not settings.hide_filters %}
+        {{ block('vehicle_filters_component') }}
+    {% endif %}
+
+    {% block vehicles %}
+        {% with {show_gross_price: settings.show_gross_price, show_net_price: settings.show_net_price} %}
+            <div class="vehicle-list__items" data-vehicle-items{% if settings.only_filter %} hidden{% endif %}>
+                {% for vehicle in vehicles %}
+                    {% if settings.only_filter %}
+                        {# Only the filter data is needed to calculate the available filter options #}
+                        <div data-vehicle-item{% for facet, value in vehicle.facets %} data-facet-{{ facet }}="{{ value }}"{% endfor %} data-price="{{ vehicle.sort.price }}" data-power="{{ vehicle.sort.power }}" data-mileage="{{ vehicle.sort.mileage }}"></div>
+                    {% else %}
+                        {{ block('vehicle_card_component') }}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endwith %}
+    {% endblock %}
+
+    <p class="vehicle-list__empty" data-vehicle-empty{% if vehicles|length %} hidden{% endif %}>{{ no_result_message }}</p>
+
+    {% if debug %}
+        <details class="vehicle-debug">
+            <summary>Debug</summary>
+            <dl>
+                <dt>Version</dt><dd>{{ debug.version }}</dd>
+                <dt>Vehicles</dt><dd>{{ debug.count }}</dd>
+                <dt>SQL</dt><dd><code>{{ debug.sql }}</code></dd>
+            </dl>
+            <pre>{{ filters|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre>
+        </details>
+    {% endif %}
+{% endblock %}
+
+{% block style %}
+    {% if settings.add_css %}
+        {% add 'pdir_vehicle_css' to stylesheets %}
+            <link rel="stylesheet" href="{{ asset('css/vehicle.css', 'pdir_mobile_de') }}">
+        {% endadd %}
+    {% endif %}
+{% endblock %}
+
+{% block script %}
+    {% if settings.add_js and not settings.hide_filters %}
+        {% add 'pdir_vehicle_list_js' to body %}
+            <script src="{{ asset('js/vehicle-list.js', 'pdir_mobile_de') }}" defer></script>
+        {% endadd %}
+    {% endif %}
+{% endblock %}

@@ -11,6 +11,17 @@ Types of changes
 )
 
 
+### Unreleased
+
+- [Added] Twig templates for the vehicle list and the detail page (classic and redesign variant) as preparation for Contao 6. The content elements are fragment controllers now (`VehicleListController`, `VehicleReaderController`).
+- [Added] New setting "Rendering" in the list and reader element. New elements use Twig, existing elements keep the legacy templates, so existing websites do not change after the update.
+- [Added] Filters, sorting and range sliders of the Twig list work without jQuery, jQuery UI, Isotope and URI.js (`vehicle-list.js`); the filter state is stored in the URL hash. The image gallery of the detail page uses CSS scroll snap (`vehicle-reader.js`).
+- [Added] The Twig detail page shows the CO₂ label (Pkw-EnVKV) incl. the class with discharged battery, adds schema.org data (`Car`) and can be restricted to an account; without a restriction one detail page serves lists of several accounts.
+- [Added] `VehicleFinder`, `VehicleFormatter`, `VehicleFilterBuilder` and `VehicleImageFactory` as shared data layer with unit tests.
+- [Changed] Detail URLs of the Twig list are generated with the content URL generator instead of `PageModel::getFrontendUrl()` (removed in Contao 6).
+- [Changed] The template fields are grouped in the template legend of the list and reader element.
+- [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
+
 ### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-01
 
 - [Security] The demo data import empties the vehicle table only via a POST request with a valid request token and only for administrators (CSRF protection).

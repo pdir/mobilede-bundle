@@ -1,0 +1,98 @@
+{#
+    Filters of the vehicle list (without jQuery, see vehicle-list.js).
+
+    Mandatory variables:
+        @var array  filters   see VehicleFilterBuilder::build()
+        @var array  settings  see VehicleListController
+        @var string list_id   unique ID of the list
+#}
+
+{% trans_default_domain 'contao_default' %}
+
+{% block vehicle_filters_component %}
+    {% set steps = {price: 100, power: 1, mileage: 1000} %}
+    {% set body_id = list_id ~ '-filters' %}
+
+    <div class="vehicle-filters" data-vehicle-filters>
+        <div class="vehicle-filters__header">
+            {% if not settings.open_filters %}
+                <button type="button" class="vehicle-filters__toggle" aria-expanded="false" aria-controls="{{ body_id }}" data-vehicle-filter-toggle>
+                    {{ 'pdirMobileDe.twig.filter_toggle'|trans }}
+                </button>
+            {% endif %}
+
+            {% if not settings.only_filter %}
+                <div class="vehicle-filter vehicle-filter--sort">
+                    <label for="{{ list_id }}-sort">{{ 'pdirMobileDe.twig.sort'|trans }}</label>
+                    <select id="{{ list_id }}-sort" data-vehicle-sort>
+                        {% for sort in ['original', 'price_asc', 'price_desc', 'title', 'power_desc', 'mileage_asc'] %}
+                            <option value="{{ sort == 'original' ? '' : sort|replace({_: '-'}) }}">{{ ('pdirMobileDe.twig.sort_' ~ sort)|trans }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="vehicle-filters__body" id="{{ body_id }}"{% if not settings.open_filters %} hidden{% endif %}>
+            {% block vehicle_filters_selects %}
+                <div class="vehicle-filters__selects">
+                    {% for facet, options in filters.selects %}
+                        <div class="vehicle-filter vehicle-filter--{{ facet }}">
+                            <label for="{{ list_id }}-{{ facet }}">{{ ('pdirMobileDe.twig.filter_' ~ facet)|trans }}</label>
+                            <select id="{{ list_id }}-{{ facet }}" data-vehicle-filter="{{ facet }}">
+                                <option value="">{{ 'pdirMobileDe.twig.filter_all'|trans }}</option>
+                                {% for option in options %}
+                                    <option value="{{ option.value }}">{{ option.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endblock %}
+
+            {% block vehicle_filters_checkboxes %}
+                {% for facet, options in filters.checkboxes %}
+                    <fieldset class="vehicle-filter vehicle-filter--{{ facet }} vehicle-filter--checkboxes">
+                        <legend>{{ ('pdirMobileDe.twig.filter_' ~ facet)|trans }}</legend>
+                        <ul>
+                            {% for option in options %}
+                                <li class="vehicle-filter__option vehicle-filter__option--{{ option.value|lower }}">
+                                    <input type="checkbox" id="{{ list_id }}-{{ facet }}-{{ loop.index }}" value="{{ option.value }}" data-vehicle-filter="{{ facet }}">
+                                    <label for="{{ list_id }}-{{ facet }}-{{ loop.index }}">{{ option.label }}</label>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </fieldset>
+                {% endfor %}
+            {% endblock %}
+
+            {% block vehicle_filters_ranges %}
+                {% for range in settings.ranges %}
+                    {% if filters.ranges[range] is defined %}
+                        {% set step = steps[range] %}
+                        {% set min = (filters.ranges[range].min / step)|round(0, 'floor') * step %}
+                        {% set max = (filters.ranges[range].max / step)|round(0, 'ceil') * step %}
+                        <fieldset class="vehicle-range vehicle-range--{{ range }}" data-vehicle-range="{{ range }}">
+                            <legend>{{ ('pdirMobileDe.twig.range_' ~ range)|trans }}</legend>
+                            <output class="vehicle-range__output" data-vehicle-range-output aria-live="polite"></output>
+                            <div class="vehicle-range__inputs">
+                                <input type="range" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ min }}" aria-label="{{ ('pdirMobileDe.twig.range_' ~ range)|trans }} {{ 'pdirMobileDe.twig.filter_from'|trans }}" data-vehicle-range-min>
+                                <input type="range" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ max }}" aria-label="{{ ('pdirMobileDe.twig.range_' ~ range)|trans }} {{ 'pdirMobileDe.twig.filter_to'|trans }}" data-vehicle-range-max>
+                            </div>
+                        </fieldset>
+                    {% endif %}
+                {% endfor %}
+            {% endblock %}
+
+            {% block vehicle_filters_actions %}
+                <div class="vehicle-filters__actions">
+                    <button type="button" class="vehicle-filters__reset" data-vehicle-filter-reset>{{ 'pdirMobileDe.twig.filter_reset'|trans }}</button>
+                    {% if settings.only_filter and settings.listing_url %}
+                        <a href="{{ settings.listing_url }}" class="vehicle-filters__submit" data-vehicle-filter-submit>{{ 'pdirMobileDe.twig.filter_submit'|trans }}</a>
+                    {% endif %}
+                    <p class="vehicle-filters__count" aria-live="polite" data-vehicle-count data-template="{{ 'pdirMobileDe.twig.filter_count'|trans }}"></p>
+                </div>
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}
