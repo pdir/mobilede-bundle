@@ -10,7 +10,7 @@ declare(strict_types=1);
  * @package    mobilede-bundle
  * @link       https://pdir.de/mobilede.html
  * @license    proprietary / pdir license - All-rights-reserved - commercial extension
- * @author     Mathias Arzberger <develop@pdir.de>
+ * @author     Mathias Arzberger <support@pdir.dev>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 /**
  * Configures the MobileDeBundle.
  *
- * @author Mathias Arzberger <develop@pdir.de>
+ * @author Mathias Arzberger <support@pdir.dev>
  */
 class PdirMobileDeBundle extends Bundle
 {
