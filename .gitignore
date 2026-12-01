@@ -11,3 +11,8 @@
 #cypress Tests
 /node_modules
 package-lock.json
+
+# Logs and OS files
+*.log
+.DS_Store
+.phpunit.result.cache

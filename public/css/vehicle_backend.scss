@@ -520,3 +520,37 @@ $pdir-color: #7AC0BC;
 [data-color-scheme=dark] .be_vehicle_info .bundle_editions .editions_list .button_container .button {
   background: #303236;
 }
+
+// Actions are POST forms (CSRF protection), the buttons look like the former links
+.be_vehicle_toolbar,
+.be_vehicle_info {
+  .button form {
+    display: inline;
+    margin: 0;
+  }
+
+  .vehicle-toolbar-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &[disabled] {
+      cursor: default;
+      text-decoration: none;
+
+      img {
+        filter: grayscale(100%);
+      }
+    }
+  }
+}

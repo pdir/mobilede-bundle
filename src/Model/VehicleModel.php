@@ -27,27 +27,27 @@ class VehicleModel extends Model
     protected static $strTable = 'tl_vehicle';
 
     /**
-     * Auto-generate an article alias if it has not been set yet.
+     * Generates a unique alias from the given name.
      *
-     * @param mixed $varValue
-     *
-     * @throws Exception
-     *
-     * @return string
+     * The record with the ID $excludeId (usually the record itself) is ignored,
+     * so the alias of an existing record does not change if the name is unchanged.
      */
-    public function generateAliasByName(mixed $varValue): string
+    public function generateAliasByName(mixed $varValue, int $excludeId = 0): string
     {
         $connection = System::getContainer()->get('database_connection');
+        $alias = StringUtil::standardize(StringUtil::restoreBasicEntities((string) $varValue));
 
-        $varValue = StringUtil::standardize(StringUtil::restoreBasicEntities($varValue));
-
-        $objAlias = $connection->executeQuery('SELECT id FROM tl_vehicle WHERE alias=?', [$varValue]);
-
-        // Check whether the page alias exists
-        if ($objAlias->rowCount() > 0) {
-            $varValue .= '-'.random_int(0, 1000000);
+        if ('' === $alias) {
+            $alias = 'vehicle';
         }
 
-        return $varValue;
+        $candidate = $alias;
+        $i = 1;
+
+        while (false !== $connection->fetchOne('SELECT id FROM tl_vehicle WHERE alias=? AND id!=?', [$candidate, $excludeId])) {
+            $candidate = $alias.'-'.++$i;
+        }
+
+        return $candidate;
     }
 }

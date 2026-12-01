@@ -19,9 +19,10 @@ declare(strict_types=1);
 namespace Pdir\MobileDeBundle\Module;
 
 use Contao\BackendModule;
+use Contao\BackendUser;
 use Contao\Controller;
 use Contao\CoreBundle\Monolog\ContaoContext;
-use Contao\Database;
+use Contao\Dbafs;
 use Contao\Environment;
 use Contao\File;
 use Contao\FilesModel;
@@ -29,8 +30,10 @@ use Contao\Folder;
 use Contao\Input;
 use Contao\Message;
 use Contao\System;
-use Contao\ZipReader;
+use Doctrine\DBAL\Connection;
+use Pdir\MobileDeBundle\Util\DemoDataSqlParser;
 use Psr\Log\LogLevel;
+use Symfony\Component\Security\Csrf\CsrfToken;
 
 class MobileDeSetup extends BackendModule
 {
@@ -45,11 +48,24 @@ class MobileDeSetup extends BackendModule
     public const MODE = 'FREE';
 
     /**
+     * Name of the form that starts the demo data import.
+     */
+    public const FORM_DEMO_DOWNLOAD = 'vehicle_demo_download';
+
+    /**
+     * Allowed file types in the demo data archive.
+     */
+    private const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
+    private const DEMO_SQL_FILE = 'tl_vehicle-demodata.sql';
+
+    /**
      * API Url.
      *
      * @var string
      */
     public static $apiUrl = 'https://pdir.de/api/mobilede/';
+
     /**
      * Template.
      *
@@ -78,125 +94,232 @@ class MobileDeSetup extends BackendModule
      */
     protected $strDomain = '';
 
-    /**
-     * @throws \Exception
-     */
     public function generate(): string
     {
-        $this->logger = System::getContainer()->get('monolog.logger.contao');
-
         $this->compile();
+
+        return '';
     }
 
     /**
      * Generate the module.
-     *
-     * @throws \Exception
      */
     protected function compile(): void
     {
-        // load language file
-        self::loadLanguageFile('tl_vehicle');
+        System::loadLanguageFile('tl_vehicle');
 
-        $this->strDomain = Environment::get('httpHost');
+        $this->strDomain = (string) Environment::get('httpHost');
 
-        switch (Input::get('act')) {
-            case 'download':
-                $this->downloadDemoData();
-                // no break
-            default:
-                // do something here
-                Message::addInfo($GLOBALS['TL_LANG']['tl_vehicle']['importMessage']);
+        if ('download' === Input::get('act')) {
+            $this->handleDemoDownload();
+        } else {
+            Message::addInfo($GLOBALS['TL_LANG']['tl_vehicle']['importMessage']);
         }
 
         Controller::redirect(Controller::getReferer());
     }
 
     /**
-     * @throws \Exception
+     * The demo data import empties the vehicle table. Therefore it may only be
+     * started by an administrator with a POST request and a valid request token.
      */
-    protected function downloadDemoData(): void
+    protected function handleDemoDownload(): void
     {
-        $strFile = $this->strPath.'demo.zip';
+        $container = System::getContainer();
+        $request = $container->get('request_stack')->getCurrentRequest();
 
-        if (!is_dir($this->strPath)) {
-            new Folder($this->strPath);
+        if (null === $request || !$request->isMethod('POST') || self::FORM_DEMO_DOWNLOAD !== Input::post('FORM_SUBMIT')) {
+            Message::addError($GLOBALS['TL_LANG']['tl_vehicle']['downloadPostOnly']);
+
+            return;
         }
 
-        $strHelperData = file_get_contents(self::$apiUrl.'demodata/'.self::VERSION.'/'.$this->strDomain);
+        $token = new CsrfToken($container->getParameter('contao.csrf_token_name'), (string) $request->request->get('REQUEST_TOKEN'));
 
-        if ('error' === $strHelperData) {
-            $this->logger->log(
-                LogLevel::ERROR,
-                $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['noResultMessage'],
-                ['contao' => new ContaoContext($GLOBALS['TL_LANG']['tl_vehicle']['downloadError'], ContaoContext::ERROR, )]
-            );
+        if (!$container->get('contao.csrf.token_manager')->isTokenValid($token)) {
+            Message::addError($GLOBALS['TL_LANG']['tl_vehicle']['downloadPostOnly']);
+
+            return;
         }
 
-        if ('error' !== $strHelperData) {
-            File::putContent($strFile, $strHelperData);
+        if (!BackendUser::getInstance()->isAdmin) {
+            Message::addError($GLOBALS['TL_LANG']['tl_vehicle']['downloadAdminOnly']);
 
-            // unzip files
-            $objArchive = new ZipReader($strFile);
-            $images = [];
+            return;
+        }
 
-            while ($objArchive->next()) {
-                File::putContent($this->strPath.$objArchive->file_name, $objArchive->unzip());
+        try {
+            $count = $this->downloadDemoData();
 
-                // get uuid and push to array
-                $uuid = FilesModel::findByPath($this->strPath.$objArchive->file_name)->uuid;
-
-                if (false !== strpos($objArchive->file_name, 'detail/')) {
-                    $images[] = $uuid;
-                }
-            }
-
-            // read local sql file
-            $fileModel = new File($this->strPath.'tl_vehicle-demodata.sql');
-            $strQueries = $fileModel->getContentAsArray();
-
-            // empty table and insert demo data
-            Database::getInstance()->execute("TRUNCATE TABLE $this->strTable");
-
-            foreach ($strQueries as $query) {
-                Database::getInstance()->query($query);
-            }
-
-            $this->logger->log(
-                LogLevel::INFO,
-                $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['noResultMessage'],
-                ['contao' => new ContaoContext($GLOBALS['TL_LANG']['tl_vehicle']['downloadSuccess'], ContaoContext::ERROR, )]
-            );
-
-            // set images
-            $adIds = Database::getInstance()->prepare("SELECT vehicle_id FROM  $this->strTable")->execute();
-            $numbers = range(0, \count($images) - 1);
-
-            while ($adIds->next()) {
-                $uuidArr = [];
-                shuffle($numbers);
-                $randomNumber = $numbers[0];
-
-                for ($i = 0; $i <= $randomNumber; ++$i) {
-                    $uuidArr = $this->randomImage($uuidArr, $numbers, $images);
-                }
-                $uuidArr = serialize($uuidArr);
-
-                // update
-                Database::getInstance()->prepare("UPDATE  $this->strTable SET images=?, orderSRC=? WHERE vehicle_id=?")->execute($uuidArr, $uuidArr, $adIds->vehicle_id);
-            }
+            Message::addConfirmation(\sprintf($GLOBALS['TL_LANG']['tl_vehicle']['downloadSuccessCount'], $count));
+            $this->log(LogLevel::INFO, \sprintf('Demo data imported (%s vehicles).', $count), ContaoContext::GENERAL);
+        } catch (\Throwable $e) {
+            Message::addError($GLOBALS['TL_LANG']['tl_vehicle']['downloadError']);
+            $this->log(LogLevel::ERROR, 'Demo data import failed: '.$e->getMessage(), ContaoContext::ERROR);
         }
     }
 
-    protected function randomImage($uuidArr, $numbers, $images)
+    /**
+     * Downloads the demo data, stores the images and imports the vehicles.
+     *
+     * The SQL file of the archive is never executed. It is parsed and only
+     * INSERT statements for tl_vehicle with literal values are imported.
+     *
+     * @return int number of imported vehicles
+     */
+    protected function downloadDemoData(): int
     {
-        // shuffe uuid
-        shuffle($numbers);
-        $image_uuid = $images[$numbers[0]];
+        $container = System::getContainer();
 
-        // set uuid array
-        $uuidArr[] = $image_uuid;
+        $response = $container->get('http_client')->request(
+            'GET',
+            self::$apiUrl.'demodata/'.rawurlencode(self::VERSION).'/'.rawurlencode($this->strDomain),
+            ['timeout' => 30, 'max_duration' => 120],
+        );
 
-        return $uuidArr;
+        if (200 !== $response->getStatusCode()) {
+            throw new \RuntimeException('Unexpected HTTP status '.$response->getStatusCode());
+        }
+
+        $content = $response->getContent();
+
+        if ('error' === $content || '' === $content) {
+            throw new \RuntimeException('The server did not return demo data.');
+        }
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'vehicle_demo_');
+
+        if (false === $tmpFile) {
+            throw new \RuntimeException('Could not create a temporary file.');
+        }
+
+        try {
+            file_put_contents($tmpFile, $content);
+
+            $zip = new \ZipArchive();
+
+            if (true !== $zip->open($tmpFile)) {
+                throw new \RuntimeException('The demo data is not a valid ZIP archive.');
+            }
+
+            [$sql, $images] = $this->extractArchive($zip);
+            $zip->close();
+        } finally {
+            @unlink($tmpFile);
+        }
+
+        if (null === $sql) {
+            throw new \RuntimeException('The demo data does not contain '.self::DEMO_SQL_FILE.'.');
+        }
+
+        /** @var Connection $connection */
+        $connection = $container->get('database_connection');
+        $columns = array_map(static fn ($column) => $column->getName(), $connection->createSchemaManager()->listTableColumns($this->strTable));
+
+        $rows = (new DemoDataSqlParser($this->strTable, array_values($columns)))->parse($sql);
+
+        if ([] === $rows) {
+            throw new \RuntimeException('The demo data does not contain any vehicles.');
+        }
+
+        $connection->transactional(function (Connection $connection) use ($rows, $images): void {
+            // empty table and insert demo data
+            $connection->executeStatement('DELETE FROM '.$this->strTable);
+
+            foreach ($rows as $row) {
+                $data = [];
+
+                foreach ($row as $column => $value) {
+                    $data[$connection->quoteIdentifier($column)] = $value;
+                }
+
+                $connection->insert($this->strTable, $data);
+            }
+
+            // set random images
+            if ([] === $images) {
+                return;
+            }
+
+            $vehicleIds = $connection->fetchFirstColumn('SELECT vehicle_id FROM '.$this->strTable);
+
+            foreach ($vehicleIds as $vehicleId) {
+                $uuids = [];
+                $count = random_int(1, \count($images));
+
+                for ($i = 0; $i < $count; ++$i) {
+                    $uuids[] = $images[array_rand($images)];
+                }
+
+                $serialized = serialize($uuids);
+
+                $connection->executeStatement(
+                    'UPDATE '.$this->strTable.' SET images=?, orderSRC=? WHERE vehicle_id=?',
+                    [$serialized, $serialized, $vehicleId],
+                );
+            }
+        });
+
+        return \count($rows);
+    }
+
+    /**
+     * Extracts the images of the archive and returns the SQL content.
+     *
+     * @return array{0: string|null, 1: array<string>}
+     */
+    private function extractArchive(\ZipArchive $zip): array
+    {
+        if (!is_dir(System::getContainer()->getParameter('kernel.project_dir').'/'.$this->strPath)) {
+            new Folder($this->strPath);
+        }
+
+        $sql = null;
+        $images = [];
+
+        for ($i = 0; $i < $zip->numFiles; ++$i) {
+            $name = (string) $zip->getNameIndex($i);
+
+            // Skip folders and insecure paths
+            if ('' === $name || str_ends_with($name, '/') || str_contains($name, '..') || str_contains($name, '\\') || str_starts_with($name, '/')) {
+                continue;
+            }
+
+            if (self::DEMO_SQL_FILE === basename($name)) {
+                $sql = (string) $zip->getFromIndex($i);
+                continue;
+            }
+
+            // Only images are extracted
+            if (!\in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), self::ALLOWED_IMAGE_EXTENSIONS, true)) {
+                continue;
+            }
+
+            $data = $zip->getFromIndex($i);
+
+            if (false === $data || false === @getimagesizefromstring($data)) {
+                continue;
+            }
+
+            $path = $this->strPath.$name;
+
+            File::putContent($path, $data);
+
+            $model = FilesModel::findByPath($path) ?? Dbafs::addResource($path);
+
+            if (null !== $model && str_contains($name, 'detail/')) {
+                $images[] = $model->uuid;
+            }
+        }
+
+        return [$sql, $images];
+    }
+
+    private function log(string $level, string $message, string $action): void
+    {
+        System::getContainer()
+            ->get('monolog.logger.contao')
+            ->log($level, $message, ['contao' => new ContaoContext(__METHOD__, $action)])
+        ;
     }
 }

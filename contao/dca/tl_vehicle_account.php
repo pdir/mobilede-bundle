@@ -26,7 +26,8 @@ $GLOBALS['TL_DCA'][$strTable] = [
     'config' => [
         'dataContainer' =>  DC_Table::class,
         'switchToEdit' => true,
-        'enableVersioning' => true,
+        // No versioning, otherwise the API credentials are stored in tl_version
+        'enableVersioning' => false,
         'sql' => [
             'keys' => [
                 'id' => 'primary',
@@ -137,19 +138,19 @@ $GLOBALS['TL_DCA'][$strTable] = [
         'api_user_key' => [
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50', 'preserveTags' => true],
-            'sql' => "varchar(64) NOT NULL default ''",
+            'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50', 'preserveTags' => true, 'decodeEntities' => true, 'doNotCopy' => true],
+            'sql' => "varchar(255) NOT NULL default ''",
         ],
         'api_user_secret' => [
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50', 'preserveTags' => true],
-            'sql' => "varchar(64) NOT NULL default ''",
+            'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50', 'preserveTags' => true, 'decodeEntities' => true, 'hideInput' => true, 'doNotShow' => true, 'doNotCopy' => true],
+            'sql' => "varchar(255) NOT NULL default ''",
         ],
         'api_mobilede_customer_number' => [
             'exclude' => true,
             'inputType' => 'text',
-            'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50', 'preserveTags' => true],
+            'eval' => ['mandatory' => true, 'maxlength' => 64, 'tl_class' => 'w50', 'preserveTags' => true],
             'sql' => "varchar(64) NOT NULL default ''",
         ],
         'webCron' => [

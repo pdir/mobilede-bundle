@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} / Contao ${{ matrix.contao }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            contao: '5.3.*'
+          - php: '8.3'
+            contao: '5.3.*'
+          - php: '8.4'
+            contao: '^5.5'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, intl, gd
+          coverage: none
+
+      - name: Install dependencies
+        run: |
+          composer require --no-update --no-interaction contao/core-bundle:"${{ matrix.contao }}"
+          composer update --no-interaction --no-progress --prefer-dist
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Security audit
+        run: composer audit --no-dev

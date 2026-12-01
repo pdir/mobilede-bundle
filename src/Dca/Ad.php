@@ -18,14 +18,9 @@ declare(strict_types=1);
 
 namespace Pdir\MobileDeBundle\Dca;
 
-use Contao\Backend;
 use Contao\Database;
 use Contao\DataContainer;
-use Contao\Exception;
-use Contao\Image;
-use Contao\Input;
 use Contao\StringUtil;
-use Contao\System;
 
 class Ad
 {
@@ -37,15 +32,9 @@ class Ad
     }
 
     /**
-     * Auto-generate an article alias if it has not been set yet.
+     * Auto-generate an alias if it has not been set yet.
      *
-     * @param mixed $dc
-     * @param DataContainer
-     * @param mixed $varValue
-     *
-     * @throws Exception
-     *
-     * @return string
+     * @throws \RuntimeException
      */
     public function generateAlias($varValue, DataContainer $dc)
     {
@@ -61,7 +50,7 @@ class Ad
         // Check whether the page alias exists
         if ($objAlias->numRows > 1) {
             if (!$autoAlias) {
-                throw new Exception(sprintf($GLOBALS['TL_LANG']['ERR']['aliasExists'], $varValue));
+                throw new \RuntimeException(sprintf($GLOBALS['TL_LANG']['ERR']['aliasExists'], $varValue));
             }
             $varValue .= '-'.$dc->id;
         }
@@ -70,15 +59,7 @@ class Ad
     }
 
     /**
-     * Auto-generate an article alias if it has not been set yet.
-     *
-     * @param mixed
-     * @param DataContainer
-     * @param mixed $varValue
-     *
-     * @throws Exception
-     *
-     * @return string
+     * Generates a unique alias from the given name.
      */
     public function generateAliasByName($varValue)
     {
@@ -96,37 +77,6 @@ class Ad
     }
 
     /**
-     * Return the "toggle visibility" button.
-     *
-     * @param array  $row
-     * @param string $href
-     * @param string $label
-     * @param string $title
-     * @param string $icon
-     * @param string $attributes
-     *
-     * @return string
-     */
-    public function toggleIcon($row, $href, $label, $title, $icon, $attributes)
-    {
-        /*
-        if (Input::get('tid') !== null && \strlen(Input::get('tid'))) {
-            $this->toggleVisibility(Input::get('tid'), (Input::get('state') == 1), (@func_get_arg(12) ?: null));
-            $this->redirect($this->getReferer());
-        }
-        // Check permissions AFTER checking the tid, so hacking attempts are logged
-        //if (!$this->User->hasAccess('tl_vehicle::published', 'alexf')) {
-        //    return '';
-        //}
-        $href .= '&amp;tid=' . $row['id'] . '&amp;state=' . ($row['published'] ? '' : 1);
-        if (!$row['published']) {
-            $icon = 'invisible.gif';
-        }
-        return '<a href="' . Backend::addToUrl($href) . '" title="' . StringUtil::specialchars($title) . '"' . $attributes . '>' . Image::getHtml($icon, $label, 'data-state="' . ($row['published'] ? 1 : 0) . '"') . '</a> ';
-        */
-    }
-
-    /**
      * get vehicle category options by vehicle class.
      *
      * @param  $dc
@@ -135,11 +85,11 @@ class Ad
      */
     public function categoryOptionsCallback(DataContainer $dc)
     {
-        if(!isset($dc->activeRecord->vehicle_class)) {
-            return '';
+        if (!isset($dc->activeRecord->vehicle_class)) {
+            return [];
         }
 
-        return $GLOBALS['TL_LANG']['tl_vehicle']['vehicle_category_'.$dc->activeRecord->vehicle_class]['options'];
+        return $GLOBALS['TL_LANG']['tl_vehicle']['vehicle_category_'.$dc->activeRecord->vehicle_class]['options'] ?? [];
     }
 
     /**
@@ -155,6 +105,6 @@ class Ad
             return [];
         }
 
-        return $GLOBALS['TL_LANG']['tl_vehicle']['features']['options'];
+        return $GLOBALS['TL_LANG']['tl_vehicle']['features']['options'] ?? [];
     }
 }

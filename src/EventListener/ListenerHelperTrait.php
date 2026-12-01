@@ -45,7 +45,7 @@ trait ListenerHelperTrait
         return $options;
     }
 
-    protected function getReaderPageLink($pageId, $readerPageId)
+    protected function getReaderPageLink($pageId, $readerPageId, bool $absolute = false): string|null
     {
         $paramString = sprintf(
             '/%s/%s',
@@ -60,6 +60,16 @@ trait ListenerHelperTrait
             );
         }
 
-        return PageModel::findOneById($readerPageId)->getFrontendUrl($paramString);
+        $readerPage = PageModel::findById($readerPageId);
+
+        if (null === $readerPage) {
+            return null;
+        }
+
+        try {
+            return $absolute ? $readerPage->getAbsoluteUrl($paramString) : $readerPage->getFrontendUrl($paramString);
+        } catch (\Exception) {
+            return null;
+        }
     }
 }

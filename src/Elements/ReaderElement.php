@@ -32,6 +32,7 @@ use Contao\Input;
 use Contao\StringUtil;
 use Contao\System;
 use Pdir\MobileDeBundle\Module\MobileDeSetup;
+use Pdir\MobileDeBundle\Util\VehicleDataEncoder;
 use Symfony\Component\HttpFoundation\Request;
 
 class ReaderElement extends ContentElement
@@ -45,8 +46,13 @@ class ReaderElement extends ContentElement
     protected $strTable = 'tl_vehicle';
 
     protected $ad = [];
-    private $lang = [];
-    private $image;
+
+    /**
+     * Unencoded database row, only used for the page metadata.
+     *
+     * @var array<string, mixed>
+     */
+    private array $rawAd = [];
 
     /**
      * Display a wildcard in the back end.
@@ -77,13 +83,29 @@ class ReaderElement extends ContentElement
         // get alias from auto item
         $strAlias = Input::get('ad');
 
-        $objAd = $this->Database->prepare('SELECT * FROM '.$this->strTable.' WHERE alias=?')->execute($strAlias);
-        $this->ad = $objAd->fetchAssoc();
-
-        // Return if there are no ad / do not index or cache
-        if (!\is_array($this->ad) || \count($this->ad) < 1) {
+        if (!\is_string($strAlias) || '' === $strAlias) {
             throw new PageNotFoundException('Page not found: '.Environment::get('uri'));
         }
+
+        $strQuery = 'SELECT * FROM '.$this->strTable.' WHERE alias=?';
+
+        // Unpublished vehicles are only visible in the front end preview
+        if (!System::getContainer()->get('contao.security.token_checker')->isPreviewMode()) {
+            $strQuery .= " AND published='1'";
+        }
+
+        $objAd = $this->Database->prepare($strQuery)->limit(1)->execute($strAlias);
+        $row = $objAd->fetchAssoc();
+
+        // Return if there are no ad / do not index or cache
+        if (!\is_array($row) || \count($row) < 1) {
+            throw new PageNotFoundException('Page not found: '.Environment::get('uri'));
+        }
+
+        $this->rawAd = $row;
+
+        // Data is imported from external APIs and must be encoded before the output
+        $this->ad = VehicleDataEncoder::encodeRow($row);
 
         return parent::generate();
     }
@@ -118,8 +140,8 @@ class ReaderElement extends ContentElement
                 }
 
                 $newFeatures[] = [
-                    'value' => $GLOBALS['TL_LANG'][$this->strTable]['features']['options'][$feature],
-                    'key' => $feature,
+                    'value' => $GLOBALS['TL_LANG'][$this->strTable]['features']['options'][$feature] ?? VehicleDataEncoder::escape((string) $feature),
+                    'key' => VehicleDataEncoder::escape((string) $feature),
                 ];
 
                 if ('HYBRID_PLUGIN' === $feature) {
@@ -143,25 +165,19 @@ class ReaderElement extends ContentElement
                 $rawValue = StringUtil::deserialize($this->ad['specifics_'.$specific], true);
                 $options  = $GLOBALS['TL_LANG'][$this->strTable]['specifics_'.$specific]['options'] ?? null;
 
-                if (is_array($rawValue)) {
-                    // Mehrfachauswahl (Checkbox etc.)
-                    $labels = [];
+                // Single and multiple values (deserialize() always returns an array here)
+                $labels = [];
 
-                    foreach ($rawValue as $v) {
-                        if (isset($options[$v])) {
-                            $labels[] = $options[$v];
-                        } else {
-                            $labels[] = $v;
-                        }
+                foreach ($rawValue as $v) {
+                    if (\is_scalar($v) && isset($options[$v])) {
+                        $labels[] = $options[$v];
+                    } else {
+                        $labels[] = VehicleDataEncoder::escape(\is_scalar($v) ? (string) $v : '');
                     }
-
-                    $value      = implode(', ', $labels);
-                    $plainValue = implode(', ', $rawValue);
-                } else {
-                    // Einzelwert
-                    $value      = isset($options[$rawValue]) ? $options[$rawValue] : $rawValue;
-                    $plainValue = $rawValue;
                 }
+
+                $value      = implode(', ', $labels);
+                $plainValue = VehicleDataEncoder::escape(implode(', ', array_filter($rawValue, \is_scalar(...))));
 
                 $newSpecifics[] = [
                     'key'        => $specific,
@@ -218,16 +234,16 @@ class ReaderElement extends ContentElement
         $emissions = [];
         $consumptions = [];
 
-        if (isset($this->ad['emissions'])) {
-            $emissions = json_decode($this->ad['emissions']);
+        if (!empty($this->ad['emissions']) && \is_string($this->ad['emissions'])) {
+            $emissions = VehicleDataEncoder::encodeValue(json_decode($this->ad['emissions']));
 
             if (isset($emissions->combined->co2)) {
                 $emissions->combined->co2 = System::getFormattedNumber($emissions->combined->co2, 1);
             }
         }
 
-        if (isset($this->ad['consumptions'])) {
-            $consumptions = json_decode($this->ad['consumptions']);
+        if (!empty($this->ad['consumptions']) && \is_string($this->ad['consumptions'])) {
+            $consumptions = VehicleDataEncoder::encodeValue(json_decode($this->ad['consumptions']));
         }
 
         $this->ad['emissions'] = $emissions;
@@ -502,7 +518,7 @@ class ReaderElement extends ContentElement
         // images
         $newGallery = [];
 
-        if (null !== $this->ad['api_images']) {
+        if (!empty($this->ad['api_images'])) {
             $images = StringUtil::deserialize($this->ad['api_images']);
 
             if (isset($images['images']['image'])) {
@@ -510,16 +526,20 @@ class ReaderElement extends ContentElement
 
                 if (\is_array($images) && 0 < \count($images)) {
                     foreach ($images as $row) {
-                        foreach ($row['representation'] as $image) {
-                            $newGallery[$image['@size']][] = $image['@url'];
+                        foreach ((array) ($row['representation'] ?? []) as $image) {
+                            if ('' !== ($url = VehicleDataEncoder::safeUrl($image['@url'] ?? null))) {
+                                $newGallery[VehicleDataEncoder::escape((string) ($image['@size'] ?? ''))][] = $url;
+                            }
                         }
                     }
                 }
             } else {
                 if (\is_array($images) && 0 < \count($images)) {
                     foreach ($images as $row) {
-                        foreach ($row as $key => $image) {
-                            $newGallery[\strtoupper($key)][] = $image;
+                        foreach ((array) $row as $key => $image) {
+                            if (\is_string($image) && '' !== ($url = VehicleDataEncoder::safeUrl($image))) {
+                                $newGallery[strtoupper(VehicleDataEncoder::escape((string) $key))][] = $url;
+                            }
                         }
                     }
                 }
@@ -529,8 +549,8 @@ class ReaderElement extends ContentElement
             $this->ad['htmlDescription'] = isset($this->ad['htmlDescription']) && '' !== $this->ad['htmlDescription'] ? $this->ad['htmlDescription'] : null;
         }
 
-        if (isset($this->ad['images'])) {
-            $manImages = unserialize($this->ad['images']);
+        if (!empty($this->ad['images'])) {
+            $manImages = StringUtil::deserialize($this->ad['images'], true);
 
             foreach ($manImages as $uuid) {
                 $objFile = FilesModel::findByUuid($uuid);
@@ -549,15 +569,18 @@ class ReaderElement extends ContentElement
                         ->enableLightbox('1' === $this->fullsize || true === $this->fullsize ? true : false)
                         ->buildIfResourceExists()
                     ;
-                    $newGallery[] = $figure->getLegacyTemplateData();
+
+                    if (null !== $figure) {
+                        $newGallery[] = $figure->getLegacyTemplateData();
+                    }
                 }
             }
         }
 
-        if (isset($this->ad['syscara_images_layout'])) {
-            $groundPlan = unserialize($this->ad['syscara_images_layout']);
-            $objFile = FilesModel::findByUuid($groundPlan[0]);
-            $this->ad['groundPlan'] = $objFile->path;
+        if (!empty($this->ad['syscara_images_layout'])) {
+            $groundPlan = StringUtil::deserialize($this->ad['syscara_images_layout'], true);
+            $objFile = isset($groundPlan[0]) ? FilesModel::findByUuid($groundPlan[0]) : null;
+            $this->ad['groundPlan'] = $objFile?->path;
         }
 
         $fuelConsumption = [];
@@ -655,8 +678,23 @@ class ReaderElement extends ContentElement
 
         $this->ad['fuelConsumption'] = $fuelConsumption;
 
-        if (isset($this->ad['sellerInfo'])) {
-            $this->ad['seller'] = json_decode($this->ad['sellerInfo'], true);
+        if (!empty($this->ad['sellerInfo']) && \is_string($this->ad['sellerInfo'])) {
+            $seller = json_decode($this->ad['sellerInfo'], true);
+
+            if (\is_array($seller)) {
+                $seller = VehicleDataEncoder::encodeValue($seller);
+
+                // Only allow http(s) URLs (no javascript: or data: URLs)
+                if (isset($seller['homepage'])) {
+                    $seller['homepage'] = VehicleDataEncoder::safeUrl($seller['homepage']);
+                }
+
+                if (isset($seller['dealerLogo']) && \is_array($seller['dealerLogo'])) {
+                    $seller['dealerLogo'] = array_map(static fn ($url) => \is_string($url) ? VehicleDataEncoder::safeUrl($url) : '', $seller['dealerLogo']);
+                }
+
+                $this->ad['seller'] = $seller;
+            }
         }
 
         $this->ad['bodyType'] = $this->ad['vehicle_class'];
@@ -666,49 +704,32 @@ class ReaderElement extends ContentElement
         $this->Template->ad = $this->ad;
         $this->Template->form = $this->pdirVehicleReaderForm;
 
-        // Get page model
-        $page = $GLOBALS['objPage'] ?? $this->getPageModel();
-
-        // Set metadata
-        $page->pageTitle = $this->ad['name'];
-
-        if (isset($this->ad['vehicle_free_text'])) {
-            $page->description = htmlspecialchars(wordwrap( $this->ad['vehicle_free_text'], 320, PHP_EOL ) ?? '', ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5);
-        } else if (isset($this->ad['htmlDescription'])) {
-            $page->description = htmlspecialchars(wordwrap( strip_tags($this->ad['htmlDescription']), 320, PHP_EOL ) ?? '', ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5);
-        }
-
         // Overwrite the page metadata (see #2853, #4955 and #87)
         $responseContext = System::getContainer()->get('contao.routing.response_context_accessor')->getResponseContext();
 
-        if ($responseContext && $responseContext->has(HtmlHeadBag::class))
-        {
+        if ($responseContext && $responseContext->has(HtmlHeadBag::class)) {
             /** @var HtmlHeadBag $htmlHeadBag */
             $htmlHeadBag = $responseContext->get(HtmlHeadBag::class);
             $htmlDecoder = System::getContainer()->get('contao.string.html_decoder');
 
-            if ($page->pageTitle)
-            {
-                $htmlHeadBag->setTitle($page->pageTitle); // Already stored decoded
-            }
-            elseif ($page->headline)
-            {
-                $htmlHeadBag->setTitle($htmlDecoder->inputEncodedToPlainText($page->headline));
+            // The raw values are used here, the head bag encodes them on its own
+            $title = $htmlDecoder->inputEncodedToPlainText((string) ($this->rawAd['name'] ?? ''), true);
+
+            if ('' !== $title) {
+                $htmlHeadBag->setTitle($title);
             }
 
-            if ($page->description)
-            {
-                $htmlHeadBag->setMetaDescription($htmlDecoder->inputEncodedToPlainText($page->description));
-            }
+            $description = (string) ($this->rawAd['vehicle_free_text'] ?? '') ?: (string) ($this->rawAd['htmlDescription'] ?? '');
+            $description = $htmlDecoder->htmlToPlainText(str_replace(['</p>', '<br>', '<br/>', '<br />'], ' ', $description), true);
+            $description = trim(preg_replace('/\s+/u', ' ', $description));
 
-            if ($page->robots)
-            {
-                $htmlHeadBag->setMetaRobots($page->robots);
+            if ('' !== $description) {
+                $htmlHeadBag->setMetaDescription(StringUtil::substr($description, 320));
             }
         }
 
-        // Debug mode
-        if ($this->pdir_md_enableDebugMode) {
+        // Debug mode (only visible for logged in back end users)
+        if ($this->pdir_md_enableDebugMode && System::getContainer()->get('contao.security.token_checker')->hasBackendUser()) {
             $this->Template->debug = true;
             $this->Template->version = MobileDeSetup::VERSION;
             $this->Template->customer = $this->pdir_md_customer_id;

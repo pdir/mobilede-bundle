@@ -10,6 +10,28 @@ Types of changes
     Security in case of vulnerabilities.
 )
 
+## Unreleased
+
+- [Security] The demo data import empties the vehicle table only via a POST request with a valid request token and only for administrators (CSRF protection).
+- [Security] The demo data SQL file is no longer executed. Only `INSERT INTO tl_vehicle` statements with literal values are parsed and inserted with prepared statements; only images are extracted from the archive.
+- [Security] The custom SQL condition of the vehicle list is validated (only columns of tl_vehicle, literals, comparison operators, AND/OR/NOT, IN, LIKE, BETWEEN, IS NULL). It can only be changed by administrators. Type, account and limit are passed as parameters.
+- [Security] Unpublished vehicles are no longer shown in the reader (except in the front end preview), in the list, in the `{{mobileDe::…}}` insert tag and in the sitemap.
+- [Security] Imported vehicle data is HTML encoded, descriptions are sanitized and insert tags are encoded in the front end output (XSS, insert tag injection). Seller URLs only allow http(s).
+- [Security] The debug output is only shown to logged in back end users.
+- [Security] The API secret is shown as password field, not stored in the record versions and not shown in the "show" view. The credential columns were enlarged to 255 characters.
+- [Security] Updated jQuery UI to 1.13.3; removed the development files of Isotope from the public folder.
+- [Fixed] Fatal error in the vehicle list if the reader page is missing or unpublished.
+- [Fixed] The make filter counter started at 2.
+- [Fixed] Missing local images in the reader caused a fatal error.
+- [Fixed] The sitemap now considers all list elements, only published vehicles and absolute URLs.
+- [Fixed] `VehicleMigration` used `Statement::execute()`, which is not public in Doctrine DBAL 4.
+- [Fixed] Non-existing exception class in the alias generation; option callbacks return arrays.
+- [Changed] `VehicleModel::generateAliasByName()` ignores the record itself (`$excludeId`) and appends a counter instead of a random number.
+- [Changed] The "Sponsored by" link is only added in the free edition.
+- [Changed] Local images are shown in the list for all vehicle types.
+- [Removed] Unused classes `AdService`, `AdDataContainer`, `VehicleRepository`, `VehicleAccountRepository`, the unused template `be_mobilede_setup` and `.travis.yml`.
+- [Added] GitHub Actions workflow (PHPUnit, PHPStan, composer audit) and unit tests.
+
 ### [3.9.0](https://github.com/pdir/mobilede-bundle/tree/3.9.0) – 2026-08-24
 
 - [Added] New "Weight" field for the vehicle's curb weight.

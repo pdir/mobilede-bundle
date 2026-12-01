@@ -1,18 +1,9 @@
 <?php
 $GLOBALS['TL_CSS']['md_css_3'] = '';
 $GLOBALS['TL_CSS'][''] = 'bundles/pdirmobilede/scss/vehicle-detail.scss||static';
-global $objPage;
-// Meta Angaben
-$objPage->title = $this->ad['name'];
-$description = strip_tags(str_replace('</p>',' ',$this->ad['vehicle_free_text']));
-$objPage->description = \Contao\StringUtil::substrHtml($description, 320);
-$text = $objPage->title.' '.$objPage->description;
-preg_match_all("/[a-z0-9\-]{4,}/i", $text, $matches);
-$GLOBALS['TL_KEYWORDS']=join(',', $matches[0]);
+// The page metadata is set in Pdir\MobileDeBundle\Elements\ReaderElement::compile()
 ?>
 
-<!--[if IE 7]>
-<link rel="stylesheet" href=/vendor/fontello/css/fontello-ie7.css"><![endif]-->
 <div class="<?php echo $this->class; ?> block"<?php echo $this->cssID; ?><?php if ($this->style): ?>
   style="<?php echo $this->style; ?>"<?php endif; ?>>
 
@@ -273,7 +264,7 @@ $GLOBALS['TL_KEYWORDS']=join(',', $matches[0]);
               <p><strong><?= $this->ad['seller']['companyName'] ?></strong></p>
             <?php endif; ?>
 
-            <?php if (isset($this->ad['seller']['dealerLogo']['xl'])): ?>
+            <?php if (!empty($this->ad['seller']['dealerLogo']['xl'])): ?>
               <p><img src="<?= $this->ad['seller']['dealerLogo']['xl'] ?>" alt="Verkäufer Logo"></p>
             <?php endif; ?>
 
@@ -298,9 +289,9 @@ $GLOBALS['TL_KEYWORDS']=join(',', $matches[0]);
                 <i class="icon-mail" title="E-Mail"></i> {{email::<?= $this->ad['seller']['email'] ?>}}<br>
               <?php endif; ?>
 
-              <?php if(isset($this->ad['seller']['homepage'])): ?>
+              <?php if(!empty($this->ad['seller']['homepage'])): ?>
                 <i class="icon-globe" title="Web"></i>
-                <a href="<?= $this->ad['seller']['homepage'] ?>" target="_blank">Web</a>
+                <a href="<?= $this->ad['seller']['homepage'] ?>" target="_blank" rel="noopener noreferrer">Web</a>
               <?php endif; ?>
 
               <?php if(isset($this->ad['seller']['mobileSellerSince'])): ?>

@@ -48,13 +48,9 @@ class VehicleMigration extends AbstractMigration
 
     public function run(): MigrationResult
     {
-        $stmt = $this->connection->prepare('RENAME TABLE tl_mobile_ad TO tl_vehicle');
-
-        $stmt->execute();
-
-        $stmt = $this->connection->prepare('ALTER TABLE tl_vehicle RENAME COLUMN ad_id TO vehicle_id');
-
-        $stmt->execute();
+        // Statement::execute() is not public anymore in Doctrine DBAL 4
+        $this->connection->executeStatement('RENAME TABLE tl_mobile_ad TO tl_vehicle');
+        $this->connection->executeStatement('ALTER TABLE tl_vehicle RENAME COLUMN ad_id TO vehicle_id');
 
         return new MigrationResult(
             true,

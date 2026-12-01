@@ -33,6 +33,8 @@ use Contao\PageModel;
 use Contao\StringUtil;
 use Contao\System;
 use Pdir\MobileDeBundle\Module\MobileDeSetup;
+use Pdir\MobileDeBundle\Util\VehicleDataEncoder;
+use Pdir\MobileDeBundle\Util\WhereClauseValidator;
 use Psr\Log\LogLevel;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -60,13 +62,12 @@ class ListingElement extends ContentElement
     protected $strTable = 'tl_vehicle';
 
     /**
-     * @var \PageModel
+     * @var array<string, mixed>|null
      */
     private $readerPage;
 
     private $ads = [];
     private $filters = [];
-    private $lang = [];
 
     /**
      * Display a wildcard in the back end.
@@ -87,10 +88,11 @@ class ListingElement extends ContentElement
         }
 
         // load language file
-        $this->lang = System::loadLanguageFile($this->strTable);
+        System::loadLanguageFile($this->strTable);
 
         // Get reader page model
-        $this->readerPage = PageModel::findPublishedByIdOrAlias($this->pdir_md_readerPage)->current()->row();
+        $readerPage = PageModel::findPublishedByIdOrAlias($this->pdir_md_readerPage);
+        $this->readerPage = null !== $readerPage ? $readerPage->current()->row() : null;
 
         // set custom list template
         if ($this->pdir_md_listTemplate && $this->strTemplate !== $this->pdir_md_listTemplate) {
@@ -102,60 +104,76 @@ class ListingElement extends ContentElement
             $this->strItemTemplate = $this->pdir_md_itemTemplate;
         }
 
-        $insertTagParser = System::getContainer()->get('contao.insert_tag.parser');
-
-        $this->pdirVehicleFilterWhere = $insertTagParser->replaceInline($this->pdirVehicleFilterWhere, false);
+        $allowedColumns = $this->Database->getFieldNames($this->strTable);
 
         // prepare data for sql
-        $strWhere = '';
-        $arrFields = StringUtil::trimsplit(',', $this->pdirVehicleFilterFields);
+        $arrWhere = [];
+        $arrValues = [];
 
-        if (!\is_array($arrFields) && \count($arrFields)) {
-            $arrFields[] = '*';
+        // Only use known columns, fall back to all columns
+        $arrFields = array_values(array_intersect(StringUtil::trimsplit(',', (string) $this->pdirVehicleFilterFields), $allowedColumns));
+
+        if ([] === $arrFields || \in_array('*', StringUtil::trimsplit(',', (string) $this->pdirVehicleFilterFields), true)) {
+            $strQuery = 'SELECT *';
+        } else {
+            // Always load the fields that are required to render the list
+            $arrFields = array_unique(array_merge($arrFields, array_intersect(['id', 'alias', 'published', 'type', 'account'], $allowedColumns)));
+            $strQuery = 'SELECT '.implode(', ', array_map(Database::quoteIdentifier(...), $arrFields));
         }
-
-        // Get the selected records
-        $strQuery = 'SELECT '.implode(', ', array_map('Contao\Database::quoteIdentifier', $arrFields));
 
         $strQuery .= ' FROM '.$this->strTable;
 
-        if ($this->pdirVehicleFilterWhere) {
-            $strWhere .= ' WHERE '.$this->pdirVehicleFilterWhere;
+        // Only show published vehicles
+        $arrWhere[] = "published='1'";
+
+        // Custom condition: only a safe subset of SQL is allowed (see WhereClauseValidator)
+        $customWhere = trim(html_entity_decode((string) $this->pdirVehicleFilterWhere, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        if ('' !== $customWhere) {
+            $customWhere = System::getContainer()->get('contao.insert_tag.parser')->replaceInline($customWhere, false);
+            $error = (new WhereClauseValidator($allowedColumns))->validate($customWhere);
+
+            if (null !== $error) {
+                System::getContainer()
+                    ->get('monolog.logger.contao.error')
+                    ->error(\sprintf('Invalid vehicle list condition in content element ID %s: %s', $this->id, $error))
+                ;
+
+                // Do not show any vehicles instead of ignoring the condition
+                $customWhere = '1=0';
+            }
+
+            $arrWhere[] = '('.$customWhere.')';
         }
 
         if ($this->pdirVehicleFilterByType) {
-            if ('' !== $strWhere) {
-                $strWhere .= " AND type='".$this->pdirVehicleFilterByType."'";
-            }
-
-            if ('' === $strWhere) {
-                $strWhere .= " WHERE type='".$this->pdirVehicleFilterByType."'";
-            }
+            $arrWhere[] = 'type=?';
+            $arrValues[] = (string) $this->pdirVehicleFilterByType;
         }
 
-        if (null !== $this->pdirVehicleFilterByAccount) {
-            if ('' !== $strWhere) {
-                $strWhere .= ' AND account='.$this->pdirVehicleFilterByAccount;
-            }
-
-            if ('' === $strWhere) {
-                $strWhere .= ' WHERE account='.$this->pdirVehicleFilterByAccount;
-            }
+        if ((int) $this->pdirVehicleFilterByAccount > 0) {
+            $arrWhere[] = 'account=?';
+            $arrValues[] = (int) $this->pdirVehicleFilterByAccount;
         }
 
-        $strQuery .= $strWhere;
+        $strQuery .= ' WHERE '.implode(' AND ', $arrWhere);
 
-        // Order by
+        // Order by (column name with an optional direction, e.g. "consumer_price_amount DESC")
         if ($this->pdirVehicleFilterSort) {
-            $strQuery .= ' ORDER BY '.Database::quoteIdentifier($this->pdirVehicleFilterSort);
+            $sort = preg_split('/\s+/', trim((string) $this->pdirVehicleFilterSort));
+            $direction = isset($sort[1]) && 'DESC' === strtoupper($sort[1]) ? ' DESC' : '';
+
+            if (\in_array($sort[0], $allowedColumns, true)) {
+                $strQuery .= ' ORDER BY '.Database::quoteIdentifier($sort[0]).$direction;
+            }
         }
 
         // Limit
-        if ($this->pdirVehicleFilterMaxItems) {
-            $strQuery .= ' LIMIT '.$this->pdirVehicleFilterMaxItems;
+        if ((int) $this->pdirVehicleFilterMaxItems > 0) {
+            $strQuery .= ' LIMIT '.(int) $this->pdirVehicleFilterMaxItems;
         }
 
-        $objAds = $this->Database->prepare($strQuery)->execute();
+        $objAds = $this->Database->prepare($strQuery)->execute(...$arrValues);
 
         while ($objAds->next()) {
             $this->ads['searchResultItems'][] = $objAds->row();
@@ -246,39 +264,43 @@ class ListingElement extends ContentElement
         // No result message
         $this->Template->noResultMessage = $GLOBALS['TL_LANG']['pdirMobileDe']['field_keys']['noResultMessage'];
 
-        // Debug mode
-        if ($this->pdir_md_enableDebugMode) {
+        // Debug mode (only visible for logged in back end users)
+        if ($this->pdir_md_enableDebugMode && System::getContainer()->get('contao.security.token_checker')->hasBackendUser()) {
             $this->Template->debug = true;
             $this->Template->version = MobileDeSetup::VERSION;
             $this->Template->customer = $this->pdir_md_customer_id;
-            $this->Template->rawData = $this->ads;
+            $this->Template->rawData = VehicleDataEncoder::encodeValue($this->ads);
         }
     }
 
     /**
      * Return the ads as html string.
      *
-     * @param array
-     * @param mixed $arrAds
+     * @param array<array<string, mixed>> $arrAds
      */
     protected function renderAdItem($arrAds): array
     {
         $arrReturn = [];
 
         foreach ($arrAds as $ad) {
-            if ('' === $ad['published']) {
+            if (isset($ad['published']) && '1' !== (string) $ad['published']) {
                 continue;
             }
+
+            // Data is imported from external APIs and must be encoded before the output
+            $ad = VehicleDataEncoder::encodeRow($ad);
 
             $objFilterTemplate = new FrontendTemplate($this->strItemTemplate);
 
             $objFilterTemplate->desc = $ad['name'];
 
-            if (null !== $ad['api_images']) {
-                $apiImages = StringUtil::deserialize($ad['api_images']);
+            $images = null;
+
+            if (!empty($ad['api_images'])) {
+                $apiImages = VehicleDataEncoder::encodeValue(StringUtil::deserialize($ad['api_images']));
 
                 if (isset($apiImages['images']['image'][0]['representation'])) {
-                    $images = StringUtil::deserialize($ad['api_images'])['images']['image'][0]['representation'];
+                    $images = $apiImages['images']['image'][0]['representation'];
                 }
 
                 if (isset($apiImages[0])) {
@@ -291,20 +313,21 @@ class ListingElement extends ContentElement
                 }
 
                 if (\is_array($images) && 0 < \count($images)) {
-                    $objFilterTemplate->imageSrc_S = $images[0]['@url'] ?? $images['s'];
-                    $objFilterTemplate->imageSrc_XL = $images[1]['@url'] ?? $images['xl'];
-                    $objFilterTemplate->imageSrc_L = $images[3]['@url'] ?? $images['l'];
-                    $objFilterTemplate->imageSrc_M = $images[4]['@url'] ?? $images['m'];
-                    $objFilterTemplate->imageSrc_ICON = $images[2]['@url'] ?? $images['icon'];
+                    $objFilterTemplate->imageSrc_S = VehicleDataEncoder::safeUrl($images[0]['@url'] ?? $images['s'] ?? null);
+                    $objFilterTemplate->imageSrc_XL = VehicleDataEncoder::safeUrl($images[1]['@url'] ?? $images['xl'] ?? null);
+                    $objFilterTemplate->imageSrc_L = VehicleDataEncoder::safeUrl($images[3]['@url'] ?? $images['l'] ?? null);
+                    $objFilterTemplate->imageSrc_M = VehicleDataEncoder::safeUrl($images[4]['@url'] ?? $images['m'] ?? null);
+                    $objFilterTemplate->imageSrc_ICON = VehicleDataEncoder::safeUrl($images[2]['@url'] ?? $images['icon'] ?? null);
                     // fix for xxl image which is not included in xml response
-                    $objFilterTemplate->imageSrc_XXL = str_replace('$_27.JPG', '$_57.JPG', $images[1]['@url'] ?? $images['xxl']);
-                    $objFilterTemplate->imageSrc_XXXL = $images['xxxl'] ?? '';
+                    $objFilterTemplate->imageSrc_XXL = VehicleDataEncoder::safeUrl(str_replace('$_27.JPG', '$_57.JPG', (string) ($images[1]['@url'] ?? $images['xxl'] ?? '')));
+                    $objFilterTemplate->imageSrc_XXXL = VehicleDataEncoder::safeUrl($images['xxxl'] ?? null);
                 }
             }
 
-            if (('man' === $ad['type'] || 'sysc' === $ad['type']) && null !== $ad['images']) {
-                $manImages = unserialize($ad['images']);
+            // Local images (manually maintained vehicles, SysCara or locally stored mobile.de images)
+            $manImages = !empty($ad['images']) ? StringUtil::deserialize($ad['images'], true) : [];
 
+            if ([] !== $manImages) {
                 $objFile = FilesModel::findByUuid($manImages[0]);
 
                 if ($objFile) {
@@ -332,7 +355,7 @@ class ListingElement extends ContentElement
                 !$objFilterTemplate->imageSrc_M
             ) {
                 $objFilterTemplate->imageSrc_S = $objFilterTemplate->imageSrc_XL = $objFilterTemplate->imageSrc_L =
-                $objFilterTemplate->imageSrc_M = isset($ad['image']) ? str_replace('http://', 'https://', $ad['image']['src']) : null;
+                $objFilterTemplate->imageSrc_M = isset($ad['image']['src']) ? VehicleDataEncoder::safeUrl(str_replace('http://', 'https://', $ad['image']['src'])) : null;
             }
 
             $objFilterTemplate->showGrossPrice = 1 === (int) $this->pdir_md_show_gross_price;
@@ -396,16 +419,16 @@ class ListingElement extends ContentElement
             $emissions = [];
             $consumptions = [];
 
-            if (isset($ad['emissions'])) {
-                $emissions = json_decode($ad['emissions']);
+            if (!empty($ad['emissions'])) {
+                $emissions = VehicleDataEncoder::encodeValue(json_decode($ad['emissions']));
 
                 if (isset($emissions->combined->co2)) {
                     $emissions->combined->co2 = System::getFormattedNumber($emissions->combined->co2, 1);
                 }
             }
 
-            if (isset($ad['consumptions'])) {
-                $consumptions = json_decode($ad['consumptions']);
+            if (!empty($ad['consumptions'])) {
+                $consumptions = VehicleDataEncoder::encodeValue(json_decode($ad['consumptions']));
             }
 
             $objFilterTemplate->emissions = $emissions;
@@ -685,10 +708,10 @@ class ListingElement extends ContentElement
 
             $objFilterTemplate->rawData = $ad;
 
-            if (isset($ad['syscara_images_layout'])) {
-                $groundPlan = unserialize($ad['syscara_images_layout']);
-                $objFile = FilesModel::findByUuid($groundPlan[0]);
-                $objFilterTemplate->groundPlan = $objFile->path;
+            if (!empty($ad['syscara_images_layout'])) {
+                $groundPlan = StringUtil::deserialize($ad['syscara_images_layout'], true);
+                $objFile = isset($groundPlan[0]) ? FilesModel::findByUuid($groundPlan[0]) : null;
+                $objFilterTemplate->groundPlan = $objFile?->path;
             }
 
             $arrReturn[] = $objFilterTemplate->parse();
@@ -712,7 +735,15 @@ class ListingElement extends ContentElement
             );
         }
 
-        $readerPage = PageModel::findOneById($this->readerPage['id']);
+        if (null === $this->readerPage) {
+            return '';
+        }
+
+        $readerPage = PageModel::findById($this->readerPage['id']);
+
+        if (null === $readerPage) {
+            return '';
+        }
 
         return $readerPage->getFrontendUrl($paramString);
     }
@@ -769,13 +800,13 @@ class ListingElement extends ContentElement
             $filter[] = $ad['specifics_num_seats'];
         }
 
-        $filter = array_filter($filter, 'strlen'); // remove empty fields
+        $filter = array_filter($filter, static fn ($value) => '' !== (string) $value); // remove empty fields
 
         if (isset($ad['vehicle_make'])) {
             $this->filters['make'][$ad['vehicle_make']] = [
                 'label' => $ad['vehicle_make'],
                 'key' => str_replace(' ', '_', $ad['vehicle_make']),
-                'count' => (isset($this->filters['make'][$ad['vehicle_make']]['count']) ? $this->filters['make'][$ad['vehicle_make']]['count'] + 1 : 2),
+                'count' => (isset($this->filters['make'][$ad['vehicle_make']]['count']) ? $this->filters['make'][$ad['vehicle_make']]['count'] + 1 : 1),
             ];
         }
 

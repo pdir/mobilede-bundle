@@ -35,6 +35,7 @@ $GLOBALS['TL_LANG']['MOD']['vehicle_accounts'] = ['Konten', 'Verwalten der Fahrz
 $GLOBALS['TL_LANG']['MOD']['vehicleSetup'] = ['Fahrzeugmanager Setup', 'Informationen zum Fahrzeugmanager'];
 $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'] = 'Import starten';
 $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'] = 'Demo Daten importieren';
+$GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['confirmDownload'] = 'Achtung: Alle Fahrzeuge werden gelöscht und durch die Demo Daten ersetzt. Fortfahren?';
 
 $GLOBALS['TL_LANG']['MOD']['vehicle'] = $GLOBALS['TL_LANG']['MOD']['vehicle_show'];
 $GLOBALS['TL_LANG']['MOD']['vehicle']['greeting'] = 'Willkommen beim %s Bundle für Contao';
@@ -44,8 +45,8 @@ $GLOBALS['TL_LANG']['MOD']['vehicle']['help_h2'] = 'Hilfe & Links';
 $GLOBALS['TL_LANG']['MOD']['vehicle']['optionalBundles'] = 'Optionale Erweiterungen';
 
 $GLOBALS['TL_LANG']['MOD']['vehicle']['buttons'] = [
-    ['href' => Contao\System::getContainer()->get('router')->generate('contao_backend').'/vehicle_import', 'target' => '_blank', 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'], 'image' => 'bundles/pdirmobilede/img/icon_index.png'],
-    ['href' => Contao\System::getContainer()->get('router')->generate('contao_backend').'?do=vehicleSetup&act=download', 'onclick' => "if(!confirm('Should the table really be emptied?'))return false;Backend.getScrollOffset()", 'target' => '_blank', 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'], 'image' => 'bundles/pdirmobilede/img/icon_download.png'],
+    ['action' => Contao\System::getContainer()->get('router')->generate('contao_backend').'/vehicle_import', 'formSubmit' => 'vehicle_import', 'requiresFullVersion' => true, 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'], 'image' => 'bundles/pdirmobilede/img/icon_index.png'],
+    ['action' => Contao\System::getContainer()->get('router')->generate('contao_backend').'?do=vehicleSetup&amp;act=download', 'formSubmit' => 'vehicle_demo_download', 'adminOnly' => true, 'confirm' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['confirmDownload'], 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'], 'image' => 'bundles/pdirmobilede/img/icon_download.png'],
 ];
 
 $GLOBALS['TL_LANG']['MOD']['vehicle']['setupLinks'] = [

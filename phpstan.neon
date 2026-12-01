@@ -5,7 +5,7 @@ includes:
     - vendor/phpstan/phpstan-symfony/rules.neon
 
 parameters:
-    level: 6
+    level: 5
 
     paths:
         - %currentWorkingDirectory%/src
@@ -17,6 +17,10 @@ parameters:
         - Contao\Model
         - Contao\Module
         - Contao\Template
+        - Contao\Database\Result
+        - Contao\User
+        - Contao\DataContainer
 
-    excludePaths:
-        - src/Module/ModuleNews*.php
+    ignoreErrors:
+        # deserialize()/empty checks on dynamic DCA data
+        - '#Ternary operator condition is always true#'

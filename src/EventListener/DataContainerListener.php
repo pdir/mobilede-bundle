@@ -22,15 +22,12 @@ use Contao\BackendTemplate;
 use Contao\BackendUser;
 use Contao\Controller;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
-use Contao\CoreBundle\Security\ContaoCorePermissions;
+use Contao\Database;
 use Contao\DataContainer;
-use Contao\Frontend;
-use Contao\Image;
-use Contao\StringUtil;
 use Contao\System;
-use Contao\User;
 use Pdir\MobileDeBundle\Model\VehicleAccountModel;
 use Pdir\MobileDeBundle\Module\MobileDeSetup;
+use Pdir\MobileDeBundle\Util\WhereClauseValidator;
 use Pdir\MobileDeSyncBundle\Module\Sync;
 
 class DataContainerListener
@@ -38,26 +35,55 @@ class DataContainerListener
     use ListenerHelperTrait;
 
     /**
-     * @var BackendUser|User
-     */
-    private $user;
-
-    /**
-     * AssociationContactListener constructor.
-     */
-    public function __construct()
-    {
-        $this->user = BackendUser::getInstance();
-        $this->requestToken = System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue();
-    }
-
-    /**
      * builds the account options
      */
     #[AsCallback(table: 'tl_content', target: 'fields.pdirVehicleFilterByAccount.options')]
-    public function getContentVehicleAccountOptions(DataContainer $dc): array
+    public function getContentVehicleAccountOptions(DataContainer|null $dc = null): array
     {
         return $this->buildVehicleAccountOptions(true);
+    }
+
+    /**
+     * The custom SQL condition may only be changed by administrators.
+     */
+    #[AsCallback(table: 'tl_content', target: 'config.onload')]
+    public function restrictWhereField(DataContainer|null $dc = null): void
+    {
+        $user = BackendUser::getInstance();
+
+        if (!$user->isAdmin) {
+            $GLOBALS['TL_DCA']['tl_content']['fields']['pdirVehicleFilterWhere']['eval']['readonly'] = true;
+        }
+    }
+
+    /**
+     * Validates the custom SQL condition of the vehicle list.
+     */
+    #[AsCallback(table: 'tl_content', target: 'fields.pdirVehicleFilterWhere.save')]
+    public function validateWhere(mixed $value, DataContainer $dc): mixed
+    {
+        $user = BackendUser::getInstance();
+
+        // Non-admins must not change the condition
+        if (!$user->isAdmin && (string) $value !== (string) ($dc->activeRecord->pdirVehicleFilterWhere ?? '')) {
+            throw new \RuntimeException($GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterWhereAdminOnly'] ?? 'Only administrators may change this condition.');
+        }
+
+        $where = trim(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        if ('' === $where) {
+            return $value;
+        }
+
+        // Insert tags are replaced at runtime and validated again
+        $where = preg_replace('/{{[^{}]*}}/', "''", $where);
+        $validator = new WhereClauseValidator(Database::getInstance()->getFieldNames('tl_vehicle'));
+
+        if (null !== ($error = $validator->validate($where))) {
+            throw new \RuntimeException(sprintf($GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterWhereInvalid'] ?? 'Invalid condition: %s', $error));
+        }
+
+        return $value;
     }
 
     /**
@@ -101,8 +127,10 @@ class DataContainerListener
         $template->arrButtons = $GLOBALS['TL_LANG']['MOD']['vehicle']['buttons'];
         $template->arrLinks = $GLOBALS['TL_LANG']['MOD']['vehicle']['setupLinks'];
         $template->extMode = MobileDeSetup::MODE;
+        $template->requestToken = System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue();
+        $template->isAdmin = BackendUser::getInstance()->isAdmin;
 
-        if (class_exists('Pdir\MobileDeSyncBundle\Module\Sync')) {
+        if (class_exists(Sync::class)) {
             $template->extMode = Sync::MODE;
             $template->syncVersion = Sync::SYNC_VERSION;
         }
@@ -129,7 +157,7 @@ class DataContainerListener
     #[AsCallback(table: 'tl_vehicle', target: 'list.label.label')]
     public function listLabel(array $row, string $label, DataContainer $dc, array $arrLabels): array
     {
-        $account = VehicleAccountModel::findByPk($row['account']);
+        $account = VehicleAccountModel::findById($row['account']);
 
         if (null !== $account) {
             $arrLabels[5] = $account->description;
@@ -142,16 +170,7 @@ class DataContainerListener
      * builds the account options
      */
     #[AsCallback(table: 'tl_vehicle', target: 'fields.account.options')]
-    public function getVehicleVehicleAccountOptions(DataContainer $dc): array
-    {
-        return $this->buildVehicleAccountOptions();
-    }
-
-    /**
-     * builds the account options
-     */
-    #[AsCallback(table: 'tl_content', target: 'fields.pdirVehicleFilterByAccount.options')]
-    public function getVehicleFilterByAccountOptions(DataContainer $dc): array
+    public function getVehicleVehicleAccountOptions(DataContainer|null $dc = null): array
     {
         return $this->buildVehicleAccountOptions();
     }

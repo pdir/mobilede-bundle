@@ -28,17 +28,22 @@
   ],
   "require": {
     "php": "^8.2",
-    "contao/core-bundle": "^5.3"
+    "ext-zip": "*",
+    "contao/core-bundle": "^5.3",
+    "doctrine/dbal": "^3.6 || ^4.0",
+    "symfony/html-sanitizer": "^6.4 || ^7.0",
+    "symfony/http-client": "^6.4 || ^7.0",
+    "symfony/security-csrf": "^6.4 || ^7.0"
   },
   "require-dev": {
     "bamarni/composer-bin-plugin": "^1.5",
     "contao/manager-plugin": "^2.0",
     "contao/easy-coding-standard": "^3.0",
-    "phpunit/phpunit": "^7.1 || ^8.4 || ^9.5",
-    "symfony/phpunit-bridge": "^4.4 || ^5.1",
+    "phpunit/phpunit": "^9.6",
     "phpstan/phpstan": "^1.8",
     "phpstan/phpstan-phpunit": "^1.1",
-    "phpstan/phpstan-symfony": "^1.2"
+    "phpstan/phpstan-symfony": "^1.2",
+    "contao/test-case": "^5.3"
   },
   "extra": {
     "contao-manager-plugin": "Pdir\\MobileDeBundle\\ContaoManager\\Plugin"

@@ -21,8 +21,7 @@ namespace Pdir\MobileDeBundle\EventListener;
 use Contao\CoreBundle\Event\ContaoCoreEvents;
 use Contao\CoreBundle\Event\SitemapEvent;
 use Contao\Database;
-use Contao\Environment;
-use Pdir\MobileDeBundle\Model\VehicleModel;
+use Contao\PageModel;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 #[AsEventListener(ContaoCoreEvents::SITEMAP)]
@@ -32,27 +31,68 @@ class SitemapListener
 
     public function __invoke(SitemapEvent $event): void
     {
-        $vehicles = VehicleModel::findAll();
-
-        if (null === $vehicles) {
-            return;
-        }
-
         $db = Database::getInstance();
-        $result = $db->prepare('SELECT pdir_md_readerPage, pdirVehicleFilterByAccount FROM tl_content WHERE pdir_md_readerPage != ? AND invisible != ?')->execute(0, 1);
 
-        $readerPageId = $result->pdir_md_readerPage;
+        // All visible vehicle list elements with a reader page
+        $elements = $db
+            ->prepare("SELECT pdir_md_readerPage, pdirVehicleFilterByAccount FROM tl_content WHERE type='mobileDeList' AND pdir_md_readerPage>0 AND invisible!='1'")
+            ->execute()
+        ;
 
-        if (null === $readerPageId) {
+        $readerPages = [];
+
+        while ($elements->next()) {
+            $readerPageId = (int) $elements->pdir_md_readerPage;
+            $account = (int) $elements->pdirVehicleFilterByAccount;
+
+            // 0 = all accounts
+            if (!isset($readerPages[$readerPageId]) || 0 === $account) {
+                $readerPages[$readerPageId] = 0 === $account ? [0] : [];
+            }
+
+            if (0 !== $account && !\in_array(0, $readerPages[$readerPageId], true)) {
+                $readerPages[$readerPageId][] = $account;
+            }
+        }
+
+        if ([] === $readerPages) {
             return;
         }
 
-        foreach ($vehicles as $vehicle) {
-            if (null !== $result->pdirVehicleFilterByAccount && $vehicle->account !== $result->pdirVehicleFilterByAccount) {
+        $rootPageIds = $event->getRootPageIds();
+        $added = [];
+
+        foreach ($readerPages as $readerPageId => $accounts) {
+            $readerPage = PageModel::findPublishedById($readerPageId);
+
+            // Skip pages which are not part of the current sitemap or must not be indexed
+            if (
+                null === $readerPage
+                || 'noindex,nofollow' === $readerPage->robots
+                || 'noindex,follow' === $readerPage->robots
+                || ([] !== $rootPageIds && !\in_array((int) $readerPage->loadDetails()->rootId, array_map('intval', $rootPageIds), true))
+            ) {
                 continue;
             }
 
-            $event->addUrlToDefaultUrlSet(Environment::get('url').$this->getReaderPageLink($vehicle->alias, $readerPageId));
+            $query = "SELECT alias, account FROM tl_vehicle WHERE published='1' AND alias!=''";
+
+            if (!\in_array(0, $accounts, true)) {
+                $query .= ' AND account IN ('.implode(',', array_map('intval', $accounts)).')';
+            }
+
+            $vehicles = $db->prepare($query)->execute();
+
+            while ($vehicles->next()) {
+                $url = $this->getReaderPageLink($vehicles->alias, $readerPageId, true);
+
+                if (null === $url || isset($added[$url])) {
+                    continue;
+                }
+
+                $added[$url] = true;
+                $event->addUrlToDefaultUrlSet($url);
+            }
         }
     }
 }

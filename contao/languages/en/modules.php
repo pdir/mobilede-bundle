@@ -38,6 +38,7 @@ $GLOBALS['TL_LANG']['MOD']['vehicle_accounts'] = ['Accounts', 'Manage the Vehicl
 $GLOBALS['TL_LANG']['MOD']['vehicleSetup'] = ['Vehicle Manager Setup', 'Vehicle Manager information'];
 $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'] = 'Run import';
 $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'] = 'Import demo data';
+$GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['confirmDownload'] = 'Attention: All vehicles will be deleted and replaced by the demo data. Continue?';
 
 $GLOBALS['TL_LANG']['MOD']['vehicle'] = $GLOBALS['TL_LANG']['MOD']['vehicle_show'];
 $GLOBALS['TL_LANG']['MOD']['vehicle']['greeting'] = 'Willkommen beim %s Bundle für Contao';
@@ -47,8 +48,8 @@ $GLOBALS['TL_LANG']['MOD']['vehicle']['help_h2'] = 'Hilfe & Links';
 $GLOBALS['TL_LANG']['MOD']['vehicle']['optionalBundles'] = 'Optionale Erweiterungen';
 
 $GLOBALS['TL_LANG']['MOD']['vehicle']['buttons'] = [
-    ['href' => Contao\System::getContainer()->get('router')->generate('contao_backend').'/vehicle_import', 'target' => '_blank', 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'], 'image' => 'bundles/pdirmobilede/img/icon_index.png'],
-    ['href' => Contao\System::getContainer()->get('router')->generate('contao_backend').'?do=vehicleSetup&act=download', 'target' => '_blank', 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'], 'image' => 'bundles/pdirmobilede/img/icon_download.png'],
+    ['action' => Contao\System::getContainer()->get('router')->generate('contao_backend').'/vehicle_import', 'formSubmit' => 'vehicle_import', 'requiresFullVersion' => true, 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'], 'image' => 'bundles/pdirmobilede/img/icon_index.png'],
+    ['action' => Contao\System::getContainer()->get('router')->generate('contao_backend').'?do=vehicleSetup&amp;act=download', 'formSubmit' => 'vehicle_demo_download', 'adminOnly' => true, 'confirm' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['confirmDownload'], 'alt' => $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'], 'image' => 'bundles/pdirmobilede/img/icon_download.png'],
 ];
 
 $GLOBALS['TL_LANG']['MOD']['vehicle']['setupLinks'] = [

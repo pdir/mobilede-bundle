@@ -7,17 +7,27 @@
       </a>
     </div>
     <div class="button<?php if($this->extMode == 'FREE'): ?> inactive" title="inactive in free version"<?php else: ?>"<?php endif; ?>>
-      <a href="<?= Contao\System::getContainer()->get('router')->generate('contao_backend') ?>/vehicle_import">
-        <img src="bundles/pdirmobilede/img/icon_index.png" alt="<?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport'] ?>" width="30" height="30" />
-        <?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport']  ?>
-      </a>
+      <form action="<?= Contao\System::getContainer()->get('router')->generate('contao_backend') ?>/vehicle_import" method="post">
+        <input type="hidden" name="FORM_SUBMIT" value="vehicle_import">
+        <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+        <button type="submit" class="vehicle-toolbar-button"<?php if($this->extMode == 'FREE'): ?> disabled<?php endif; ?>>
+          <img src="bundles/pdirmobilede/img/icon_index.png" alt="" width="30" height="30" />
+          <?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport']  ?>
+        </button>
+      </form>
     </div>
-    <div class="button">
-      <a href="<?= Contao\System::getContainer()->get('router')->generate('contao_backend') ?>?do=vehicleSetup&act=download" onclick="if(!confirm('Should the table really be emptied?'))return false;Backend.getScrollOffset()">
-        <img src="bundles/pdirmobilede/img/icon_download.png" alt="<?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'] ?>" width="30" height="30" />
-        <?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'] ?>
-      </a>
-    </div>
+    <?php if ($this->isAdmin): ?>
+      <div class="button">
+        <form action="<?= Contao\System::getContainer()->get('router')->generate('contao_backend') ?>?do=vehicleSetup&amp;act=download" method="post" onsubmit="return confirm('<?= Contao\StringUtil::specialchars($GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['confirmDownload']) ?>')">
+          <input type="hidden" name="FORM_SUBMIT" value="vehicle_demo_download">
+          <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+          <button type="submit" class="vehicle-toolbar-button">
+            <img src="bundles/pdirmobilede/img/icon_download.png" alt="" width="30" height="30" />
+            <?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runDownload'] ?>
+          </button>
+        </form>
+      </div>
+    <?php endif; ?>
   </div>
 </div>
 <p>&nbsp;</p>
@@ -36,11 +46,16 @@
 
       <div class="flex">
         <?php foreach($this->arrButtons as $button): ?>
+          <?php if (!empty($button['adminOnly']) && !$this->isAdmin) continue; ?>
           <div class="button">
-            <a href="<?= $button['href'] ?><?php if (false !== strpos($button['href'], 'download')): ?>&ref=<?= $this->ref ?><?php endif; ?>"<?php if (isset($button['onclick'])): ?>onclick="<?= $button['onclick'] ?>"<?php endif; ?>>
-              <img src="<?= $button['image'] ?>" alt="<?= $button['alt'] ?>" width="40" height="40" />
+            <form action="<?= $button['action'] ?>" method="post"<?php if (!empty($button['confirm'])): ?> onsubmit="return confirm('<?= Contao\StringUtil::specialchars($button['confirm']) ?>')"<?php endif; ?>>
+              <input type="hidden" name="FORM_SUBMIT" value="<?= $button['formSubmit'] ?>">
+              <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
+              <button type="submit" class="vehicle-toolbar-button"<?php if (!empty($button['requiresFullVersion']) && $this->extMode == 'FREE'): ?> disabled<?php endif; ?>>
+                <img src="<?= $button['image'] ?>" alt="" width="40" height="40" />
                 <?= $button['alt'] ?>
-            </a>
+              </button>
+            </form>
           </div>
         <?php endforeach; ?>
       </div>
