@@ -50,6 +50,20 @@ class DemoDataSqlParserTest extends TestCase
         ], $rows);
     }
 
+    public function testSkipsUnknownColumns(): void
+    {
+        $rows = $this->parser->parse("INSERT INTO `tl_vehicle` (`id`, `password`, `name`) VALUES (1, 'x', 'BMW');");
+
+        $this->assertSame([['id' => '1', 'name' => 'BMW']], $rows);
+    }
+
+    public function testParsesHexadecimalValues(): void
+    {
+        $rows = $this->parser->parse("INSERT INTO tl_vehicle (id, name, price) VALUES (1, 0x613a313a7b7d, X'0A');");
+
+        $this->assertSame([['id' => '1', 'name' => 'a:1:{}', 'price' => "\n"]], $rows);
+    }
+
     /**
      * @dataProvider maliciousStatements
      */
@@ -64,7 +78,8 @@ class DemoDataSqlParserTest extends TestCase
         yield 'other table' => ["INSERT INTO tl_user (id) VALUES (1);"];
         yield 'update' => ["UPDATE tl_user SET admin=1;"];
         yield 'drop' => ["DROP TABLE tl_user;"];
-        yield 'unknown column' => ["INSERT INTO tl_vehicle (id, password) VALUES (1, 'x');"];
+        yield 'invalid column name' => ["INSERT INTO tl_vehicle (id, `name` = 1) VALUES (1, 'x');"];
+        yield 'hex function' => ["INSERT INTO tl_vehicle (id, name, price) VALUES (1, 0xZZ, 1);"];
         yield 'sub query' => ["INSERT INTO tl_vehicle (id, name, price) VALUES (1, (SELECT password FROM tl_user LIMIT 1), 1);"];
         yield 'function' => ["INSERT INTO tl_vehicle (id, name, price) VALUES (1, SLEEP(5), 1);"];
         yield 'second statement in value list' => ["INSERT INTO tl_vehicle (id, name, price) VALUES (1, 'a', 1) ON DUPLICATE KEY UPDATE name='b';"];

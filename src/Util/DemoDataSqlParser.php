@@ -22,8 +22,9 @@ namespace Pdir\MobileDeBundle\Util;
  * Parses the demo data SQL file into rows.
  *
  * The SQL file is never executed. Only "INSERT INTO tl_vehicle" statements with
- * literal values (strings, numbers, NULL) are accepted and converted into rows,
- * which are inserted with prepared statements afterwards.
+ * literal values (strings, numbers, hexadecimal values, NULL) are accepted and
+ * converted into rows, which are inserted with prepared statements afterwards.
+ * Values of columns that do not exist in the table are skipped.
  */
 final class DemoDataSqlParser
 {
@@ -146,10 +147,14 @@ final class DemoDataSqlParser
         }
 
         foreach ($columns as $column) {
-            if (!\in_array($column, $this->allowedColumns, true)) {
-                throw new \InvalidArgumentException(\sprintf('Unknown column "%s" in demo data.', $column));
+            if (!preg_match('/^[A-Za-z0-9_]+$/', $column)) {
+                throw new \InvalidArgumentException(\sprintf('Invalid column name "%s" in demo data.', $column));
             }
         }
+
+        // Columns that do not exist in the table (e.g. fields of the sync bundle in
+        // the free edition) are skipped; only known columns are ever inserted
+        $knownColumns = array_flip(array_intersect($columns, $this->allowedColumns));
 
         $rows = [];
 
@@ -158,7 +163,7 @@ final class DemoDataSqlParser
                 throw new \InvalidArgumentException('The number of values does not match the number of columns in the demo data.');
             }
 
-            $rows[] = array_combine($columns, $values);
+            $rows[] = array_intersect_key(array_combine($columns, $values), $knownColumns);
         }
 
         return $rows;
@@ -270,6 +275,14 @@ final class DemoDataSqlParser
             }
 
             throw new \InvalidArgumentException('Unterminated string literal in demo data.');
+        }
+
+        // Hexadecimal literals of binary columns (0x… or X'…', e.g. from Contao or mysqldump backups)
+        if (preg_match('/\G(?:0x([0-9a-f]+)|x\'([0-9a-f]*)\')/i', $values, $match, 0, $i)) {
+            $i += \strlen($match[0]);
+            $hex = $match[1].($match[2] ?? '');
+
+            return (string) hex2bin(\strlen($hex) % 2 ? '0'.$hex : $hex);
         }
 
         if (preg_match('/\G-?\d+(\.\d+)?(e[+-]?\d+)?/i', $values, $match, 0, $i)) {
