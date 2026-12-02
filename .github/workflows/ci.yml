@@ -44,3 +44,36 @@ jobs:
 
       - name: Security audit
         run: composer audit --no-dev
+
+  frontend:
+    name: Frontend (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip, intl, gd
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer update --no-interaction --no-progress --prefer-dist
+          npm ci
+          npx playwright install --with-deps
+
+      - name: Playwright
+        run: npm run test:frontend
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/Frontend/report
+          retention-days: 14

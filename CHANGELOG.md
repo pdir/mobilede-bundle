@@ -28,6 +28,8 @@ Types of changes
 - [Added] The Twig detail page shows the CO₂ label (Pkw-EnVKV) incl. the class with discharged battery, adds schema.org data (`Car`) and can be restricted to an account; without a restriction one detail page serves lists of several accounts.
 - [Added] `VehicleFinder`, `VehicleFormatter`, `VehicleFilterBuilder` and `VehicleImageFactory` as shared data layer with unit tests.
 - [Added] GitHub Actions workflow (PHPUnit, PHPStan, composer audit) and unit tests.
+- [Added] Frontend tests with Playwright: the Twig templates are rendered with test data and the filters, sorting, gallery, back link, layout (no horizontal scrolling), accessibility (axe-core) and the back end info box are tested in Chromium, Firefox, WebKit and on mobile devices.
+- [Changed] Tests and development files are excluded from the Composer dist archive (`.gitattributes`).
 - [Changed] Detail URLs of the Twig list are generated with the content URL generator instead of `PageModel::getFrontendUrl()` (removed in Contao 6).
 - [Changed] The template fields are grouped in the template legend of the list and reader element.
 - [Changed] The list fields "Fields", "Where" and "Sort" are stored as `text` columns to save row size in `tl_content` ("Row size too large").

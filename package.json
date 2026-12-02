@@ -1,8 +1,11 @@
 {
   "name": "pdir/mobilede-bundle",
   "description": "mobilede Ads for Contao",
+  "private": true,
   "scripts": {
-    "cypress:open": "cypress open"
+    "test:frontend": "playwright test",
+    "test:frontend:update": "playwright test --update-snapshots",
+    "test:frontend:report": "playwright show-report tests/Frontend/report"
   },
   "repository": {
     "type": "git",
@@ -21,7 +24,7 @@
     "url": "https://github.com/pdir/mobilede-bundle/issues"
   },
   "devDependencies": {
-    "cypress": "^3.1.1",
-    "eslint-plugin-cypress": "^2.1.2"
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.1"
   }
 }

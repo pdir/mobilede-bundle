@@ -1,0 +1,9 @@
+# Files that are not needed in the Composer dist archive (Contao installations)
+/.github             export-ignore
+/tests               export-ignore
+/.gitattributes      export-ignore
+/.gitignore          export-ignore
+/package.json        export-ignore
+/package-lock.json   export-ignore
+/playwright.config.mjs export-ignore
+/phpstan.neon        export-ignore

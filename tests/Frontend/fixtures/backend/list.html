@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Back end fixture</title>
+<!--
+    Simplified markup of the Contao 5.7 list view (DC_Table, view/list.html.twig) with the
+    vehicle toolbar in the global operations. Turbo is simulated: simulateFrameUpdate()
+    replaces the content of the "contao-main" frame and dispatches "turbo:frame-load"
+    like Turbo does after a filter, sorting or pagination request.
+
+    Query parameters: ?mode=list (default), ?mode=select, ?mode=empty
+-->
+<style>.operations-menu[hidden]{display:none}</style>
+<script src="/public/js/vehicle_backend.js"></script>
+</head>
+<body>
+<div id="main">
+    <turbo-frame id="contao-main"></turbo-frame>
+</div>
+
+<template id="global-operations">
+    <div class="tl_header_operations">
+        <button type="button" class="operations-menu-toggle">…</button>
+        <div class="operations-menu" hidden>
+            <div id="pdirVehicleToolbar" class="be_vehicle_toolbar">
+                <form method="post"><button type="submit">Import</button></form>
+            </div>
+            <p>&nbsp;</p>
+            <div id="pdirVehicleInfo" class="be_vehicle_info">
+                <h1>Fahrzeugmanager (Version: 3.10.0)</h1>
+                <form method="post"><button type="submit">Tool</button></form>
+            </div>
+        </div>
+    </div>
+</template>
+
+<template id="view-list">
+    <div class="tl_listing_view">
+        <div data-slot="global-operations"></div>
+        <div class="tl_listing_container list_view" id="tl_listing">
+            <table class="tl_listing showColumns">
+                <tbody>
+                    <tr><td>BMW 320d</td></tr>
+                    <tr><td>VW ID.3</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="tl_pagination" aria-label="Seitennummerierung"><p>Seite 1 von 2</p></nav>
+    </div>
+</template>
+
+<template id="view-select">
+    <div class="tl_listing_view">
+        <div data-slot="global-operations"></div>
+        <form id="tl_select" class="tl_form unselectable" method="post" novalidate>
+            <div class="tl_formbody_edit">
+                <div class="tl_listing_container list_view" id="tl_listing">
+                    <table class="tl_listing"><tbody><tr><td>BMW 320d</td></tr></tbody></table>
+                </div>
+            </div>
+            <div class="tl_formbody_submit"><button type="submit">Bearbeiten</button></div>
+        </form>
+    </div>
+</template>
+
+<template id="view-empty">
+    <div class="tl_listing_view">
+        <div data-slot="global-operations"></div>
+        <p class="tl_empty">Keine Einträge gefunden.</p>
+    </div>
+</template>
+
+<script>
+    function renderView(mode) {
+        const view = document.getElementById('view-' + mode).content.cloneNode(true);
+        view.querySelector('[data-slot="global-operations"]').replaceWith(document.getElementById('global-operations').content.cloneNode(true));
+
+        const frame = document.getElementById('contao-main');
+        frame.replaceChildren(view);
+
+        return frame;
+    }
+
+    window.simulateFrameUpdate = function (mode) {
+        renderView(mode).dispatchEvent(new CustomEvent('turbo:frame-load', { bubbles: true }));
+    };
+
+    renderView(new URLSearchParams(location.search).get('mode') || 'list');
+</script>
+</body>
+</html>
