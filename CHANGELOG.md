@@ -39,6 +39,8 @@ Types of changes
 - [Removed] The unused field `pdirVehicleFilterSearch`. The column is only dropped when the database update is run with deletions.
 - [Removed] Unused classes `AdService`, `AdDataContainer`, `VehicleRepository`, `VehicleAccountRepository`, the unused template `be_mobilede_setup` and `.travis.yml`.
 - [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
+- [Fixed] The demo data parser accepts hexadecimal values of binary columns (e.g. image UUIDs) and skips columns that do not exist in the table (e.g. fields of the sync bundle in the free edition).
+- [Fixed] The module info in the vehicle list is shown again after filtering, sorting or paging (Turbo frame updates) and is placed below the pagination.
 - [Fixed] Fatal error in the vehicle list if the reader page is missing or unpublished.
 - [Fixed] The make filter counter started at 2.
 - [Fixed] Missing local images in the reader caused a fatal error.
