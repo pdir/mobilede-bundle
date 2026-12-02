@@ -11,22 +11,7 @@ Types of changes
 )
 
 
-### Unreleased
-
-- [Added] Twig templates for the vehicle list and the detail page (classic and redesign variant) as preparation for Contao 6. The content elements are fragment controllers now (`VehicleListController`, `VehicleReaderController`).
-- [Added] New setting "Rendering" in the list and reader element. New elements use Twig, existing elements keep the legacy templates, so existing websites do not change after the update.
-- [Added] Filters, sorting and range sliders of the Twig list work without jQuery, jQuery UI, Isotope and URI.js (`vehicle-list.js`); the filter state is stored in the URL hash. The image gallery of the detail page uses CSS scroll snap (`vehicle-reader.js`).
-- [Added] The Twig detail page shows the CO₂ label (Pkw-EnVKV) incl. the class with discharged battery, adds schema.org data (`Car`) and can be restricted to an account; without a restriction one detail page serves lists of several accounts.
-- [Added] `VehicleFinder`, `VehicleFormatter`, `VehicleFilterBuilder` and `VehicleImageFactory` as shared data layer with unit tests.
-- [Changed] Detail URLs of the Twig list are generated with the content URL generator instead of `PageModel::getFrontendUrl()` (removed in Contao 6).
-- [Changed] The template fields are grouped in the template legend of the list and reader element.
-- [Changed] The list fields "Fields", "Where" and "Sort" are stored as `text` columns to save row size in `tl_content` ("Row size too large").
-- [Changed] "Maximum number" is an integer field with validation; a migration converts empty and non-numeric values (e.g. "10, 10", which was never supported) to integers before the column is changed.
-- [Changed] The fields for the list and item template take up to 64 characters (before 32).
-- [Removed] The unused field `pdirVehicleFilterSearch`. The column is only dropped when the database update is run with deletions.
-- [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
-
-### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-01
+### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-02
 
 - [Security] The demo data import empties the vehicle table only via a POST request with a valid request token and only for administrators (CSRF protection).
 - [Security] The demo data SQL file is no longer executed. Only `INSERT INTO tl_vehicle` statements with literal values are parsed and inserted with prepared statements; only images are extracted from the archive.
@@ -36,18 +21,30 @@ Types of changes
 - [Security] The debug output is only shown to logged in back end users.
 - [Security] The API secret is shown as password field, not stored in the record versions and not shown in the "show" view. The credential columns were enlarged to 255 characters.
 - [Security] Updated jQuery UI to 1.13.3; removed the development files of Isotope from the public folder.
+- [Added] Twig templates for the vehicle list and the detail page (classic and redesign variant) as preparation for Contao 6. The content elements are fragment controllers now (`VehicleListController`, `VehicleReaderController`).
+- [Added] New setting "Rendering" in the list and reader element. New elements use Twig, existing elements keep the legacy templates, so existing websites do not change after the update.
+- [Added] Filters, sorting and range sliders of the Twig list work without jQuery, jQuery UI, Isotope and URI.js (`vehicle-list.js`); the filter state is stored in the URL hash. The image gallery of the detail page uses CSS scroll snap (`vehicle-reader.js`).
+- [Added] The Twig detail page shows the CO₂ label (Pkw-EnVKV) incl. the class with discharged battery, adds schema.org data (`Car`) and can be restricted to an account; without a restriction one detail page serves lists of several accounts.
+- [Added] `VehicleFinder`, `VehicleFormatter`, `VehicleFilterBuilder` and `VehicleImageFactory` as shared data layer with unit tests.
+- [Added] GitHub Actions workflow (PHPUnit, PHPStan, composer audit) and unit tests.
+- [Changed] Detail URLs of the Twig list are generated with the content URL generator instead of `PageModel::getFrontendUrl()` (removed in Contao 6).
+- [Changed] The template fields are grouped in the template legend of the list and reader element.
+- [Changed] The list fields "Fields", "Where" and "Sort" are stored as `text` columns to save row size in `tl_content` ("Row size too large").
+- [Changed] "Maximum number" is an integer field with validation; a migration converts empty and non-numeric values (e.g. "10, 10", which was never supported) to integers before the column is changed.
+- [Changed] The fields for the list and item template take up to 64 characters (before 32).
+- [Changed] `VehicleModel::generateAliasByName()` ignores the record itself (`$excludeId`) and appends a counter instead of a random number.
+- [Changed] The "Sponsored by" link is only added in the free edition.
+- [Changed] Local images are shown in the list for all vehicle types.
+- [Changed] Plain text descriptions (e.g. from the SysCara import) are encoded and their line breaks are shown; HTML descriptions are sanitized.
+- [Removed] The unused field `pdirVehicleFilterSearch`. The column is only dropped when the database update is run with deletions.
+- [Removed] Unused classes `AdService`, `AdDataContainer`, `VehicleRepository`, `VehicleAccountRepository`, the unused template `be_mobilede_setup` and `.travis.yml`.
+- [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
 - [Fixed] Fatal error in the vehicle list if the reader page is missing or unpublished.
 - [Fixed] The make filter counter started at 2.
 - [Fixed] Missing local images in the reader caused a fatal error.
 - [Fixed] The sitemap now considers all list elements, only published vehicles and absolute URLs.
 - [Fixed] `VehicleMigration` used `Statement::execute()`, which is not public in Doctrine DBAL 4.
 - [Fixed] Non-existing exception class in the alias generation; option callbacks return arrays.
-- [Changed] `VehicleModel::generateAliasByName()` ignores the record itself (`$excludeId`) and appends a counter instead of a random number.
-- [Changed] The "Sponsored by" link is only added in the free edition.
-- [Changed] Local images are shown in the list for all vehicle types.
-- [Changed] Plain text descriptions (e.g. from the SysCara import) are encoded and their line breaks are shown; HTML descriptions are sanitized.
-- [Removed] Unused classes `AdService`, `AdDataContainer`, `VehicleRepository`, `VehicleAccountRepository`, the unused template `be_mobilede_setup` and `.travis.yml`.
-- [Added] GitHub Actions workflow (PHPUnit, PHPStan, composer audit) and unit tests.
 
 ### [3.9.0](https://github.com/pdir/mobilede-bundle/tree/3.9.0) – 2026-08-24
 
