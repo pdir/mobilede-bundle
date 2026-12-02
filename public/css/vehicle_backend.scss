@@ -70,6 +70,8 @@ $pdir-color: #7AC0BC;
 
 .be_vehicle_info {
   margin-top: 50px;
+  // Same spacing as .tl_listing_container; the box is placed below the list and the pagination
+  padding: 0 15px 18px;
   position: relative;
 
   p, h1, h2 {
