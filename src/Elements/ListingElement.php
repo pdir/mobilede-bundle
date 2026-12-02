@@ -47,9 +47,8 @@ use Symfony\Component\HttpFoundation\Request;
  * @property string $pdirVehicleFilterFields
  * @property string $pdirVehicleFilterSort
  * @property string $pdirVehicleFilterWhere
- * @property string $pdirVehicleFilterSearch
  * @property string $pdirVehicleFilterByAccount
- * @property string $pdirVehicleFilterMaxItems
+ * @property int    $pdirVehicleFilterMaxItems
  */
 class ListingElement extends ContentElement
 {

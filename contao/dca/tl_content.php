@@ -78,7 +78,7 @@ $GLOBALS['TL_DCA'][$strTable]['fields']['pdir_md_listTemplate'] = [
         'includeBlankOption' => true,
         'tl_class' => 'w50 clr',
     ],
-    'sql' => "varchar(32) NOT NULL default '0'",
+    'sql' => "varchar(64) NOT NULL default ''",
 ];
 
 $GLOBALS['TL_DCA'][$strTable]['fields']['pdir_md_itemTemplate'] = [
@@ -90,7 +90,7 @@ $GLOBALS['TL_DCA'][$strTable]['fields']['pdir_md_itemTemplate'] = [
         'includeBlankOption' => true,
         'tl_class' => 'w50',
     ],
-    'sql' => "varchar(32) NOT NULL default '0'",
+    'sql' => "varchar(64) NOT NULL default ''",
 ];
 
 $GLOBALS['TL_DCA'][$strTable]['fields']['pdir_md_hideFilters'] = [
@@ -237,41 +237,43 @@ $GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleFilterFields'] = [
     'exclude' => true,
     'inputType' => 'text',
     'eval' => ['mandatory' => true, 'decodeEntities' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-    'sql' => "varchar(255) NOT NULL default ''",
+    'sql' => [
+        'type' => 'text',
+        'notnull' => false,
+    ],
 ];
 
 $GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleFilterWhere'] = [
     'exclude' => true,
     'inputType' => 'text',
     'eval' => ['preserveTags' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-    'sql' => "varchar(255) NOT NULL default ''",
-];
-
-$GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleFilterSearch'] = [
-    'exclude' => true,
-    'inputType' => 'text',
-    'eval' => ['decodeEntities' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-    'sql' => "varchar(255) NOT NULL default ''",
+    'sql' => [
+        'type' => 'text',
+        'notnull' => false,
+    ],
 ];
 
 $GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleFilterSort'] = [
     'exclude' => true,
     'inputType' => 'text',
     'eval' => ['decodeEntities' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-    'sql' => "varchar(255) NOT NULL default ''",
+    'sql' => [
+        'type' => 'text',
+        'notnull' => false,
+    ],
 ];
 
 $GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleFilterMaxItems'] = [
     'exclude' => true,
     'inputType' => 'text',
-    'eval' => ['decodeEntities' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-    'sql' => "varchar(255) NOT NULL default ''",
+    'eval' => ['rgxp' => 'natural', 'maxlength' => 10, 'tl_class' => 'w50'],
+    'sql' => "int(10) unsigned NOT NULL default 0",
 ];
 
 $GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleReaderForm'] = [
     'inputType' => 'select',
     'foreignKey' => 'tl_form.title',
-    'eval' => ['includeBlankOption' => true, 'chosen'=>true, 'submitOnChange'=>true, 'tl_class'=>'w50'],
+    'eval' => ['includeBlankOption' => true, 'chosen' => true, 'submitOnChange' => true, 'tl_class' => 'w50'],
     'sql' => "int(10) unsigned NOT NULL default 0",
-    'relation' => ['type'=>'hasOne', 'load'=>'lazy']
+    'relation' => ['type' => 'hasOne', 'load' => 'lazy']
 ];

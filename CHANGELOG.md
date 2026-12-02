@@ -20,6 +20,10 @@ Types of changes
 - [Added] `VehicleFinder`, `VehicleFormatter`, `VehicleFilterBuilder` and `VehicleImageFactory` as shared data layer with unit tests.
 - [Changed] Detail URLs of the Twig list are generated with the content URL generator instead of `PageModel::getFrontendUrl()` (removed in Contao 6).
 - [Changed] The template fields are grouped in the template legend of the list and reader element.
+- [Changed] The list fields "Fields", "Where" and "Sort" are stored as `text` columns to save row size in `tl_content` ("Row size too large").
+- [Changed] "Maximum number" is an integer field with validation; a migration converts empty and non-numeric values (e.g. "10, 10", which was never supported) to integers before the column is changed.
+- [Changed] The fields for the list and item template take up to 64 characters (before 32).
+- [Removed] The unused field `pdirVehicleFilterSearch`. The column is only dropped when the database update is run with deletions.
 - [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
 
 ### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-01

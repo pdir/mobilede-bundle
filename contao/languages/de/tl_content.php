@@ -43,9 +43,8 @@ $GLOBALS['TL_LANG']['tl_content']['pdir_md_only_filter'] = ['Nur Filter', 'Wenn 
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterByAccount'] = ['Konto der Fahrzeuge', 'Nach welchem Konto soll vorgefiltert werden? (Default: 0 = Alle Konten)'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterFields'] = ['Felder', 'Bitte gib hier eine kommagetrennte Liste der Felder ein, die Sie auflisten möchten oder benutze "*".'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterWhere'] = ['Bedingung', 'Hier kannst du eine Bedingung eingeben, um die Ergebnisse zu filtern (z.B. &lt;em&gt;specifics_gearbox=&#039;MANUAL_GEAR&#039;&lt;/em&gt; oder &lt;em&gt;vehicle_class!=&quot;Car&quot;&lt;/em&gt;).'];
-$GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterSearch'] = ['Durchsuchbare Felder', 'Hier können Sie eine kommagetrennte Liste der Felder eingeben, die durchsuchbar sein sollen.'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterSort'] = ['Sortieren nach', 'Hier kannst du eine kommagetrennte Liste der Felder eingeben, nach denen die Ergebnisse sortiert werden sollen.'];
-$GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterMaxItems'] = ['Maximale Anzahl', 'Hier kannst du eine maximale Anzahl eingeben, nur so viele Fahrzeuge werden angezeigt. [Verwende "10" für die ersten 10 Fahrzeuge oder "10, 10" für die Fahrzeuge 11-20].'];
+$GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterMaxItems'] = ['Maximale Anzahl', 'Hier kannst du eine maximale Anzahl eingeben, nur so viele Fahrzeuge werden angezeigt. 0 zeigt alle Fahrzeuge.'];
 $GLOBALS['TL_LANG']['tl_content']['pdir_open_filter'] = ['Filter ausgeklappt anzeigen', 'Aktiviere die Checkbox um alle Filter standardmäßig ausgeklappt anzuzeigen.'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleReaderForm'] = ['Kontaktformular', 'Hier können Sie ein Kontaktformular auswählen, was auf der Detailansicht angezeigt wird.'];
 
