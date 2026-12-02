@@ -91,6 +91,8 @@ $GLOBALS['TL_DCA'][$strTable] = [
     // Subpalettes
     'subpalettes' => [
         'apiType_man' => 'man_explanation',
+        // The trailing ";" is required: it moves [EOF] into an empty box, which Contao drops.
+        // Without it, the edit view fails with "Cannot go up - already at root level".
         'apiType_mobilede' => '{credentials_legend},api_explanation,api_user_key,api_user_secret,api_mobilede_customer_number;'.
             '{sync_legend},webCron,visible;',
         'apiType_convertTo' => '{convertTo_legend};',
