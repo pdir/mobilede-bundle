@@ -48,6 +48,13 @@ class VehicleDataEncoderTest extends TestCase
         $this->assertSame('', VehicleDataEncoder::safeUrl(null));
     }
 
+    public function testSanitizeHtmlRemovesMedia(): void
+    {
+        $html = VehicleDataEncoder::sanitizeHtml('<p>Text<img src="https://tracker.example/pixel.gif"></p><picture><source srcset="https://example.test/a.webp"><img src="a.jpg"></picture><video src="https://example.test/v.mp4"></video>');
+
+        $this->assertSame('<p>Text</p>', $html);
+    }
+
     public function testEncodeRowKeepsStructuredValues(): void
     {
         $serialized = serialize(['a"b', 'c']);

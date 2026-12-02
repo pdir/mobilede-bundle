@@ -17,6 +17,7 @@ Types of changes
 - [Security] The demo data SQL file is no longer executed. Only `INSERT INTO tl_vehicle` statements with literal values are parsed and inserted with prepared statements; only images are extracted from the archive.
 - [Security] The custom SQL condition of the vehicle list is validated (only columns of tl_vehicle, literals, comparison operators, AND/OR/NOT, IN, LIKE, BETWEEN, IS NULL). It can only be changed by administrators. Type, account and limit are passed as parameters.
 - [Security] Unpublished vehicles are no longer shown in the reader (except in the front end preview), in the list, in the `{{mobileDe::…}}` insert tag and in the sitemap.
+- [Security] Images and other media are removed from imported HTML descriptions, so no content is loaded from third-party servers (privacy, tracking pixels).
 - [Security] Imported vehicle data is HTML encoded, descriptions are sanitized and insert tags are encoded in the front end output (XSS, insert tag injection). Seller URLs only allow http(s).
 - [Security] The debug output is only shown to logged in back end users.
 - [Security] The API secret is shown as password field, not stored in the record versions and not shown in the "show" view. The credential columns were enlarged to 255 characters.

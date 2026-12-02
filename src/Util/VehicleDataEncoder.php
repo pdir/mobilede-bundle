@@ -32,6 +32,11 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 final class VehicleDataEncoder
 {
     /**
+     * Elements that are removed from imported descriptions incl. their content.
+     */
+    private const DROPPED_MEDIA_ELEMENTS = ['img', 'picture', 'source', 'video', 'audio', 'track'];
+
+    /**
      * Fields that contain rich text (HTML).
      */
     public const HTML_FIELDS = ['htmlDescription', 'vehicle_free_text'];
@@ -152,12 +157,16 @@ final class VehicleDataEncoder
             $config = (new HtmlSanitizerConfig())
                 ->allowSafeElements()
                 ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
-                ->allowMediaSchemes(['http', 'https'])
                 ->allowRelativeLinks()
-                ->allowRelativeMedias()
                 ->forceAttribute('a', 'rel', 'noopener noreferrer')
                 ->withMaxInputLength(-1)
             ;
+
+            // Media of imported descriptions would be loaded from third-party servers
+            // (IP addresses of the visitors, tracking pixels) and have no alternative text
+            foreach (self::DROPPED_MEDIA_ELEMENTS as $element) {
+                $config = $config->dropElement($element);
+            }
 
             self::$sanitizer = new HtmlSanitizer($config);
         }
