@@ -45,6 +45,7 @@ Types of changes
 - [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
 - [Fixed] The demo data parser accepts hexadecimal values of binary columns (e.g. image UUIDs) and skips columns that do not exist in the table (e.g. fields of the sync bundle in the free edition).
 - [Fixed] The module info in the vehicle list is shown again after filtering, sorting or paging (Turbo frame updates) and is placed below the pagination.
+- [Changed] The links to the full version point to https://pdir.de/mobilede.html; the "Sponsored by" link of the free edition has `rel="sponsored"`.
 - [Changed] The help texts of the account options "Visible" and "Enable cron" name the import command of each interface and the required crontab entry for `contao:cron`.
 - [Fixed] Values in the technical data of the detail page are hyphenated instead of being broken at any character in narrow columns.
 - [Fixed] The contact form on the vehicle detail page is rendered as HTML instead of escaped text.

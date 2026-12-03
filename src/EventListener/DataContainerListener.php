@@ -179,11 +179,11 @@ class DataContainerListener
             ],
             'mobileDeSync' => [
                 'price' => 199,
-                'product_link' => 'https://pdir.de/mobile-de-integration-fuer-contao-cms.html',
+                'product_link' => 'https://pdir.de/mobilede.html',
             ],
             'sysCaraSync' => [
                 'price' => 199,
-                'product_link' => 'https://pdir.de/mobile-de-integration-fuer-contao-cms.html',
+                'product_link' => 'https://pdir.de/mobilede.html',
             ],
         ];
 
