@@ -11,6 +11,10 @@ Types of changes
 )
 
 
+### Unreleased
+
+- [Removed] The empty previous/next vehicle navigation (`md-detail-footer`) in the legacy reader templates: `prevAd` and `nextAd` were never set (#9).
+
 ### [3.10.1](https://github.com/pdir/mobilede-bundle/tree/3.10.1) – 2026-12-03
 
 - [Fixed] The Twig vehicle list failed with Doctrine DBAL 3 (e.g. Contao 5.3), because `Connection::quoteSingleIdentifier()` only exists since DBAL 4.3.

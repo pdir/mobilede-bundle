@@ -309,16 +309,6 @@ $GLOBALS['TL_CSS'][''] = 'bundles/pdirmobilede/scss/vehicle-detail.scss||static'
         <?php endif; ?>
       </div>
     </div>
-    <div class="md-detail-footer">
-      <?php if($this->prevAd): ?>
-      <span class="prevAd"><a href="<?php echo $this->prevAd['href']; ?>">&laquo; <?php echo $this->
-        prevAd['title']; ?></a></span>
-      <?php endif; ?>
-      <?php if($this->nextAd): ?>
-      <span class="nextAd"><a href="<?php echo $this->nextAd['href']; ?>"><?php echo $this->
-        nextAd['title']; ?> &raquo;</a></span>
-      <?php endif; ?>
-    </div>
 
     <?php if(!empty($this->ad['footnotes'])): ?>
       <?php foreach($this->ad['footnotes'] as $footnotes): ?>
