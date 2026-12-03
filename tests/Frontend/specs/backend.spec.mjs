@@ -14,7 +14,17 @@ test.describe('module info', () => {
 
         await expect(info).toBeVisible();
         await expect(info).toHaveCount(1);
-        expect(await info.evaluate((element) => element.previousElementSibling?.matches('.tl_pagination'))).toBe(true);
+        // Contao 5.7 wraps the pagination in a form (POST navigation)
+        expect(await info.evaluate((element) => element.previousElementSibling?.matches('form:has(> .tl_pagination)'))).toBe(true);
+    });
+
+    test('turns the pagination into a footer above the info box', async ({ page }) => {
+        await page.goto('/backend/list.html');
+        const pagination = page.locator('.tl_pagination-lp');
+
+        // Contao styles it as the rounded bottom of the panel
+        await expect(pagination).toHaveCSS('border-bottom-left-radius', '0px');
+        await expect(pagination).toHaveCSS('border-bottom-width', '1px');
     });
 
     test('stays visible after a Turbo frame update (filter, sorting, pagination)', async ({ page }) => {
@@ -50,6 +60,6 @@ test.describe('module info', () => {
         });
 
         await expect(page.locator('#pdirVehicleInfo')).toHaveCount(1);
-        expect(await page.locator('#pdirVehicleInfo').evaluate((element) => element.previousElementSibling?.matches('.tl_pagination'))).toBe(true);
+        expect(await page.locator('#pdirVehicleInfo').evaluate((element) => element.previousElementSibling?.matches('form:has(> .tl_pagination)'))).toBe(true);
     });
 });

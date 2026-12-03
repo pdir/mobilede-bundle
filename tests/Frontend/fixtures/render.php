@@ -257,4 +257,7 @@ foreach ($rows as $row) {
     $page('reader-'.$row['alias'].'-redesign.html', '@Contao/content_element/vehicle_reader/redesign.html.twig', $reader($row), 'Detail Redesign '.$row['alias']);
 }
 
+// Back end stylesheet (Contao compiles the SCSS file with scssphp)
+file_put_contents($build.'/vehicle_backend.css', (new ScssPhp\ScssPhp\Compiler())->compileString((string) file_get_contents(dirname(__DIR__, 3).'/public/css/vehicle_backend.scss'))->getCss());
+
 echo 'Rendered '.count(glob($build.'/*.html')).' pages to '.$build.PHP_EOL;

@@ -11,7 +11,15 @@
 
     Query parameters: ?mode=list (default), ?mode=select, ?mode=empty
 -->
-<style>.operations-menu[hidden]{display:none}</style>
+<style>
+    .operations-menu[hidden]{display:none}
+    /* From Contao 5.7 (themes/flexible/styles/components/pagination.pcss) */
+    :root{--border:#ccc}
+    .tl_pagination{border:solid var(--border);border-width:1px 0;padding:11px 15px}
+    .tl_pagination-lp{margin-bottom:0;border-bottom:0;border-radius:0 0 8px 8px}
+</style>
+<!-- Compiled by fixtures/render.php from public/css/vehicle_backend.scss -->
+<link rel="stylesheet" href="/vehicle_backend.css">
 <script src="/public/js/vehicle_backend.js"></script>
 </head>
 <body>
@@ -46,7 +54,10 @@
                 </tbody>
             </table>
         </div>
-        <nav class="tl_pagination" aria-label="Seitennummerierung"><p>Seite 1 von 2</p></nav>
+        <form method="POST">
+            <input type="hidden" name="FORM_SUBMIT" value="tl_pagination">
+            <nav class="tl_pagination tl_pagination-lp" role="navigation" aria-label="Seitennummerierung"><p>Seite 1 von 2</p></nav>
+        </form>
     </div>
 </template>
 

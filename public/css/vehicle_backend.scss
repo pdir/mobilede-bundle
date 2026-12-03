@@ -69,9 +69,12 @@ $pdir-color: #7AC0BC;
 }
 
 // Contao styles the list pagination as the bottom of the panel (rounded corners, no
-// bottom border); the module info is placed below it (see vehicle_backend.js)
-.tl_pagination-lp:has(+ .be_vehicle_info) {
-  border-bottom-width: 1px;
+// bottom border); the module info is placed below it (see vehicle_backend.js).
+// Contao 5.7 wraps the pagination in a form (POST navigation), older versions do not.
+.tl_pagination-lp:has(+ .be_vehicle_info),
+:has(+ .be_vehicle_info) > .tl_pagination-lp {
+  // "border-bottom: 0" of Contao also resets the style, so the whole border is set
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
 }
 
