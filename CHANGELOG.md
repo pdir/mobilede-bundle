@@ -11,7 +11,7 @@ Types of changes
 )
 
 
-### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-02
+### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-03
 
 - [Security] The demo data import empties the vehicle table only via a POST request with a valid request token and only for administrators (CSRF protection).
 - [Security] The demo data SQL file is no longer executed. Only `INSERT INTO tl_vehicle` statements with literal values are parsed and inserted with prepared statements; only images are extracted from the archive.
@@ -45,6 +45,7 @@ Types of changes
 - [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
 - [Fixed] The demo data parser accepts hexadecimal values of binary columns (e.g. image UUIDs) and skips columns that do not exist in the table (e.g. fields of the sync bundle in the free edition).
 - [Fixed] The module info in the vehicle list is shown again after filtering, sorting or paging (Turbo frame updates) and is placed below the pagination.
+- [Changed] The help texts of the account options "Visible" and "Enable cron" name the import command of each interface and the required crontab entry for `contao:cron`.
 - [Fixed] Values in the technical data of the detail page are hyphenated instead of being broken at any character in narrow columns.
 - [Fixed] The contact form on the vehicle detail page is rendered as HTML instead of escaped text.
 - [Fixed] Empty WLTP values (electric range, weighted combined consumption) are no longer shown as 0,0 with the Pkw-EnVKV footnote.
