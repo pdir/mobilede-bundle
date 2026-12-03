@@ -44,6 +44,9 @@ Types of changes
 - [Deprecated] The legacy content elements `ListingElement` and `ReaderElement` and the `.html5` templates will be removed in version 4.
 - [Fixed] The demo data parser accepts hexadecimal values of binary columns (e.g. image UUIDs) and skips columns that do not exist in the table (e.g. fields of the sync bundle in the free edition).
 - [Fixed] The module info in the vehicle list is shown again after filtering, sorting or paging (Turbo frame updates) and is placed below the pagination.
+- [Fixed] Values in the technical data of the detail page are hyphenated instead of being broken at any character in narrow columns.
+- [Fixed] The contact form on the vehicle detail page is rendered as HTML instead of escaped text.
+- [Fixed] Empty WLTP values (electric range, weighted combined consumption) are no longer shown as 0,0 with the Pkw-EnVKV footnote.
 - [Fixed] Fatal error in the vehicle list if the reader page is missing or unpublished.
 - [Fixed] The make filter counter started at 2.
 - [Fixed] Missing local images in the reader caused a fatal error.

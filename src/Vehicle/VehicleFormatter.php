@@ -243,8 +243,9 @@ class VehicleFormatter
             ];
         }
 
+        // The WLTP columns are NOT NULL default 0, so 0 means "no value"
         foreach (['wltp_electric_range' => 'km', 'wltp_consumption_fuel_combined_weighted' => 'l/100km', 'wltp_consumption_power_combined_weighted' => 'kWh/100km'] as $field => $unit) {
-            if (null !== ($value = $this->number($row[$field] ?? null))) {
+            if (($value = $this->number($row[$field] ?? null)) > 0) {
                 $values[lcfirst(str_replace('_', '', ucwords($field, '_')))] = [
                     'label' => $this->fieldLabel($field),
                     'value' => $this->formatNumber($value, 1),

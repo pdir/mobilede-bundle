@@ -489,7 +489,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
-  overflow-wrap: anywhere;
+  /* Long words are hyphenated (lang="de") instead of being broken at any character */
+  overflow-wrap: break-word;
+  hyphens: auto;
   padding-block: 0.5rem;
   border-block-end: 1px solid var(--vehicle-border);
 }
@@ -504,6 +506,11 @@
 
 .vehicle-reader__facts .vehicle-facts dt {
   font-size: inherit;
+}
+
+/* The narrow box beside the gallery needs more space for the values than for the labels */
+.vehicle-reader__facts .vehicle-facts__item {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
 .vehicle-facts--tiles {

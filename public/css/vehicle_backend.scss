@@ -68,6 +68,13 @@ $pdir-color: #7AC0BC;
   }
 }
 
+// Contao styles the list pagination as the bottom of the panel (rounded corners, no
+// bottom border); the module info is placed below it (see vehicle_backend.js)
+.tl_pagination-lp:has(+ .be_vehicle_info) {
+  border-bottom-width: 1px;
+  border-radius: 0;
+}
+
 .be_vehicle_info {
   margin-top: 50px;
   // Same spacing as .tl_listing_container; the box is placed below the list and the pagination

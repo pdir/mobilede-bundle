@@ -161,6 +161,30 @@ class VehicleFormatterTest extends TestCase
         $this->assertSame('<sup>2</sup> Zeitraum &lt;b&gt;2025&lt;/b&gt; bis 2034', $environment['footnotes'][2]);
     }
 
+    public function testSkipsEmptyWltpValues(): void
+    {
+        $formatter = new VehicleFormatter();
+        $environment = $formatter->formatEnvironment([
+            'wltp_electric_range' => '0',
+            'wltp_consumption_fuel_combined_weighted' => '0.00',
+            'wltp_consumption_power_combined_weighted' => '0',
+        ]);
+
+        $this->assertSame([], $environment['values']);
+        $this->assertSame([], $environment['footnotes']);
+
+        $environment = $formatter->formatEnvironment([
+            'hybrid_plugin' => '1',
+            'wltp_electric_range' => '62',
+            'wltp_consumption_fuel_combined_weighted' => '1.4',
+            'wltp_consumption_power_combined_weighted' => '18.2',
+        ]);
+
+        $this->assertSame('62,0', $environment['values']['wltpElectricRange']['value']);
+        $this->assertSame('1,4', $environment['values']['wltpConsumptionFuelCombinedWeighted']['value']);
+        $this->assertSame('18,2', $environment['values']['wltpConsumptionPowerCombinedWeighted']['value']);
+    }
+
     public function testDetectsPluginHybrids(): void
     {
         $formatter = new VehicleFormatter();
