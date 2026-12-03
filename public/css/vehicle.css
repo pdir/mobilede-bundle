@@ -726,26 +726,45 @@
   grid-template-columns: minmax(0, 1fr) 3rem 3rem;
 }
 
+/* Plug-in hybrids: a vertical black line separates the two arrows (Pkw-EnVKV) */
+.vehicle-co2-label--discharged .vehicle-co2-label__scale {
+  position: relative;
+}
+
+.vehicle-co2-label--discharged .vehicle-co2-label__scale::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(3rem + 0.25rem); /* middle of the gap between the arrow columns */
+  width: 1px;
+  background: #000;
+}
+
 .vehicle-co2-label__bar {
   display: block;
   padding: 0.1rem 0.6rem;
   clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 50%, calc(100% - 0.6rem) 100%, 0 100%);
-  color: #fff;
+  color: #000;
   font-weight: 700;
 }
 
-.vehicle-co2-label__class--a .vehicle-co2-label__bar { width: 40%; background: #9a0b8d; }
-.vehicle-co2-label__class--b .vehicle-co2-label__bar { width: 50%; background: #b52ca5; }
-.vehicle-co2-label__class--c .vehicle-co2-label__bar { width: 60%; background: #c75ab9; }
-.vehicle-co2-label__class--d .vehicle-co2-label__bar { width: 70%; background: #d281c7; }
-.vehicle-co2-label__class--e .vehicle-co2-label__bar { width: 80%; background: #dda3d5; color: #3a1035; }
-.vehicle-co2-label__class--f .vehicle-co2-label__bar { width: 90%; background: #e8c5e4; color: #3a1035; }
-.vehicle-co2-label__class--g .vehicle-co2-label__bar { width: 100%; background: #f2e2f0; color: #3a1035; }
+/*
+ * Colors of the CO₂ classes according to Pkw-EnVKV, Anlage 1, Teil I, Nr. 6 (CMYK),
+ * converted to sRGB (FOGRA39, approximate): A 100C/100Y … D 100Y … G 100M/100Y.
+ * Black text, except on G (contrast).
+ */
+.vehicle-co2-label__class--a .vehicle-co2-label__bar { width: 40%; background: #009640; }
+.vehicle-co2-label__class--b .vehicle-co2-label__bar { width: 50%; background: #52ae32; }
+.vehicle-co2-label__class--c .vehicle-co2-label__bar { width: 60%; background: #c8d400; }
+.vehicle-co2-label__class--d .vehicle-co2-label__bar { width: 70%; background: #ffed00; }
+.vehicle-co2-label__class--e .vehicle-co2-label__bar { width: 80%; background: #fbba00; }
+.vehicle-co2-label__class--f .vehicle-co2-label__bar { width: 90%; background: #ec6608; }
+.vehicle-co2-label__class--g .vehicle-co2-label__bar { width: 100%; background: #e30613; color: #fff; }
 
 .vehicle-co2-label__indicator {
   display: block;
   padding: 0.1rem 0;
-  background: #1d1d1b;
+  background: #000; /* black arrow with the class letter in white (Pkw-EnVKV) */
   color: #fff;
   font-weight: 700;
   text-align: center;
