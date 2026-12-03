@@ -26,6 +26,7 @@ Types of changes
 - [Added] New setting "Rendering" in the list and reader element. New elements use Twig, existing elements keep the legacy templates, so existing websites do not change after the update.
 - [Added] Filters, sorting and range sliders of the Twig list work without jQuery, jQuery UI, Isotope and URI.js (`vehicle-list.js`); the filter state is stored in the URL hash. The image gallery of the detail page uses CSS scroll snap (`vehicle-reader.js`).
 - [Added] The Twig detail page shows the CO₂ label (Pkw-EnVKV) incl. the class with discharged battery, adds schema.org data (`Car`) and can be restricted to an account; without a restriction one detail page serves lists of several accounts.
+- [Added] New setting "Vehicles per page" in the list element: the Twig list (`vehicle-list.js`) and the legacy list (`vehicle_module.js`, Isotope) are paginated in the browser together with the filters and the sorting; the page is stored in the URL hash (`page=2`).
 - [Added] `VehicleFinder`, `VehicleFormatter`, `VehicleFilterBuilder` and `VehicleImageFactory` as shared data layer with unit tests.
 - [Added] GitHub Actions workflow (PHPUnit, PHPStan, composer audit) and unit tests.
 - [Added] Frontend tests with Playwright: the Twig templates are rendered with test data and the filters, sorting, gallery, back link, layout (no horizontal scrolling), accessibility (axe-core) and the back end info box are tested in Chromium, Firefox, WebKit and on mobile devices.

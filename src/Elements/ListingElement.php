@@ -49,6 +49,7 @@ use Symfony\Component\HttpFoundation\Request;
  * @property string $pdirVehicleFilterWhere
  * @property string $pdirVehicleFilterByAccount
  * @property int    $pdirVehicleFilterMaxItems
+ * @property int    $pdirVehicleFilterPerPage
  */
 class ListingElement extends ContentElement
 {
@@ -248,6 +249,22 @@ class ListingElement extends ContentElement
         $this->Template->onlyFilter = 1 === (int) $this->pdir_md_only_filter;
         $this->Template->combineFilter = 1 === (int) $this->pdir_md_combine_filter;
         $this->Template->listingPage = $this->pdir_md_listingPage;
+
+        // Pagination (vehicle_module.js paginates the filtered and sorted vehicles)
+        $this->Template->pagination = '';
+
+        if ((int) $this->pdirVehicleFilterPerPage > 0 && !$this->Template->onlyFilter) {
+            $labels = $GLOBALS['TL_LANG']['pdirMobileDe']['twig'] ?? [];
+
+            $this->Template->pagination = \sprintf(
+                '<nav class="md-pagination" data-md-pagination data-per-page="%d" aria-label="%s" data-label-prev="%s" data-label-next="%s" data-label-page="%s" hidden></nav>',
+                (int) $this->pdirVehicleFilterPerPage,
+                StringUtil::specialchars($labels['pagination'] ?? 'Pagination'),
+                StringUtil::specialchars($labels['pagination_prev'] ?? 'Previous page'),
+                StringUtil::specialchars($labels['pagination_next'] ?? 'Next page'),
+                StringUtil::specialchars($labels['pagination_page'] ?? 'Page %s'),
+            );
+        }
 
         // Filters
         $this->Template->filters = $this->filters;

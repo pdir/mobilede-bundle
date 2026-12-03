@@ -24,6 +24,7 @@
     .set('data-vehicle-list')
     .set('data-combine-filters', settings.combine_filters ? 'true' : null)
     .set('data-shuffle', settings.shuffle ? 'true' : null)
+    .set('data-per-page', settings.per_page|default(0), settings.per_page|default(0) > 0)
     .mergeWith(attributes|default)
 %}
 
@@ -40,12 +41,19 @@
                         {# Only the filter data is needed to calculate the available filter options #}
                         <div data-vehicle-item{% for facet, value in vehicle.facets %} data-facet-{{ facet }}="{{ value }}"{% endfor %} data-price="{{ vehicle.sort.price }}" data-power="{{ vehicle.sort.power }}" data-mileage="{{ vehicle.sort.mileage }}"></div>
                     {% else %}
-                        {{ block('vehicle_card_component') }}
+                        {# Only the first page is visible until vehicle-list.js has run (no layout shift) #}
+                        {% with {card_attributes: attrs().set('hidden', true, settings.per_page|default(0) > 0 and loop.index > settings.per_page)} %}
+                            {{ block('vehicle_card_component') }}
+                        {% endwith %}
                     {% endif %}
                 {% endfor %}
             </div>
         {% endwith %}
     {% endblock %}
+
+    {% if settings.per_page|default(0) > 0 %}
+        <nav class="vehicle-pagination" data-vehicle-pagination aria-label="{{ 'pdirMobileDe.twig.pagination'|trans }}" data-label-prev="{{ 'pdirMobileDe.twig.pagination_prev'|trans }}" data-label-next="{{ 'pdirMobileDe.twig.pagination_next'|trans }}" data-label-page="{{ 'pdirMobileDe.twig.pagination_page'|trans }}" hidden></nav>
+    {% endif %}
 
     <p class="vehicle-list__empty" data-vehicle-empty{% if vehicles|length %} hidden{% endif %}>{{ no_result_message }}</p>
 
@@ -71,7 +79,7 @@
 {% endblock %}
 
 {% block script %}
-    {% if settings.add_js and not settings.hide_filters %}
+    {% if settings.add_js and (not settings.hide_filters or settings.per_page|default(0) > 0) %}
         {% add 'pdir_vehicle_list_js' to body %}
             <script src="{{ asset('js/vehicle-list.js', 'pdir_mobile_de') }}" defer></script>
         {% endadd %}

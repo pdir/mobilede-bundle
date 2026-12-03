@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legacy-Liste mit Seiten</title>
+  <!-- Simplified markup of ce_mobilede_list.html5 (vehicles: see fixtures/vehicles.php) -->
+  <link rel="stylesheet" href="/public/css/mobilede_module.css">
+  <style>.md-ads .item { width: 200px; height: 80px; }</style>
+</head>
+<body>
+<main>
+<div class="ce_mobileDeList block">
+  <div class="md-filters open-filters combine-filter">
+    <div class="md-filters-header">
+      <div class="md-filter-sort button-group">
+        <label for="sorting">Sortierung</label>
+        <select class="md-select sorting" id="sorting">
+          <option value="original-order" selected>Sortierung</option>
+          <option value="price">Preis</option>
+          <option value="title">Name</option>
+        </select>
+      </div>
+    </div>
+    <div class="md-filters-body" style="display:block">
+      <div class="brands select-container">
+        <label for="make">Marke</label>
+        <select class="md-select" id="make">
+          <option value="*">Alle anzeigen</option>
+          <option value=".Audi">Audi</option>
+          <option value=".BMW">BMW</option>
+          <option value=".Skoda">Skoda</option>
+          <option value=".VW">VW</option>
+        </select>
+      </div>
+      <span><a href="#" class="filter-reset not-anchor" id="filterReset">Filter zurücksetzen</a></span>
+    </div>
+  </div>
+
+  <div class="md-ads">
+      <div class="item BMW BLACK" data-price="28900" data-power="140" data-mileage="45000">
+        <a href="/reader-bmw-320d.html" class="title">BMW 320d</a>
+      </div>
+      <div class="item BMW WHITE" data-price="19900" data-power="100" data-mileage="60000">
+        <a href="/reader-bmw-x1.html" class="title">BMW X1</a>
+      </div>
+      <div class="item VW BLUE" data-price="32900" data-power="150" data-mileage="8000">
+        <a href="/reader-vw-id3.html" class="title">VW ID.3</a>
+      </div>
+      <div class="item VW BLACK" data-price="9900" data-power="59" data-mileage="120000">
+        <a href="/reader-vw-polo.html" class="title">VW Polo</a>
+      </div>
+      <div class="item Audi BLACK" data-price="45000" data-power="270" data-mileage="15000">
+        <a href="/reader-audi-a6-phev.html" class="title">Audi A6 PHEV</a>
+      </div>
+      <div class="item Skoda WHITE" data-price="22900" data-power="110" data-mileage="75000">
+        <a href="/reader-skoda-octavia.html" class="title">Skoda Octavia</a>
+      </div>
+    <div class="md-no-result">Es konnten keine passenden Fahrzeuge gefunden werden.</div>
+  </div>
+
+  <nav class="md-pagination" data-md-pagination data-per-page="2" aria-label="Seitennavigation" data-label-prev="Vorherige Seite" data-label-next="Nächste Seite" data-label-page="Seite %s" hidden></nav>
+</div>
+</main>
+<script src="/jquery.js"></script>
+<script src="/public/js/jquery-ui.js"></script>
+<script src="/public/js/vehicle_module.min.js"></script>
+<script src="/public/vendor/isotope/dist/isotope.pkgd.min.js"></script>
+</body>
+</html>

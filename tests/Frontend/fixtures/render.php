@@ -215,6 +215,7 @@ $list = static function (array $rows, array $settings = []) use ($formatter, $fi
             'combine_filters' => true,
             'shuffle' => false,
             'only_filter' => false,
+            'per_page' => 0,
             'listing_url' => '/list.html',
             'ranges' => ['price', 'power', 'mileage'],
             'add_css' => true,
@@ -246,6 +247,8 @@ $page('list-open.html', '@Contao/content_element/vehicle_list.html.twig', $list(
 $page('list-independent.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['open_filters' => true, 'combine_filters' => false]), 'Liste unabhängige Filter');
 $page('list-shuffle.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['shuffle' => true]), 'Liste zufällig');
 $page('list-only-filter.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['only_filter' => true, 'open_filters' => true]), 'Nur Filter');
+$page('list-paged.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['per_page' => 2]), 'Liste mit Seiten');
+$page('list-paged-hidden-filters.html', '@Contao/content_element/vehicle_list/redesign.html.twig', $list($rows, ['per_page' => 4, 'hide_filters' => true]), 'Liste mit Seiten ohne Filter');
 $page('list-empty.html', '@Contao/content_element/vehicle_list.html.twig', $list([]), 'Leere Liste');
 
 // Detail pages

@@ -11,7 +11,7 @@
  * Filters and sorting of the Twig vehicle list (without jQuery).
  *
  * The filter state is stored in the URL hash, e.g.
- * #make=BMW&color=BLACK,WHITE&price=10000-25000&sort=price-asc
+ * #make=BMW&color=BLACK,WHITE&price=10000-25000&sort=price-asc&page=2
  */
 (function () {
     'use strict';
@@ -57,6 +57,9 @@
         const count = list.querySelector('[data-vehicle-count]');
         const submit = list.querySelector('[data-vehicle-filter-submit]');
         const combine = list.dataset.combineFilters === 'true';
+        const pagination = list.querySelector('[data-vehicle-pagination]');
+        const perPage = pagination ? parseInt(list.dataset.perPage, 10) || 0 : 0;
+        let page = 1;
 
         // Random order on page load (keeps the page cacheable)
         if (list.dataset.shuffle === 'true') {
@@ -159,6 +162,10 @@
                 params.set('sort', state.sort);
             }
 
+            if (page > 1) {
+                params.set('page', page);
+            }
+
             const hash = params.toString();
 
             history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search);
@@ -193,19 +200,99 @@
                 const value = params.get('sort') || '';
                 sort.value = Array.from(sort.options).some((option) => option.value === value) ? value : '';
             }
+
+            // Values that are too large are limited in apply()
+            page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+        }
+
+        // 1 … 4 5 6 … 12
+        function pageNumbers(current, total) {
+            const numbers = [];
+
+            for (let i = 1; i <= total; i++) {
+                if (i === 1 || i === total || Math.abs(i - current) <= 1) {
+                    numbers.push(i);
+                } else if (numbers[numbers.length - 1] !== null) {
+                    numbers.push(null);
+                }
+            }
+
+            return numbers;
+        }
+
+        function renderPagination(total) {
+            const hadFocus = pagination.contains(document.activeElement);
+            const label = (key, value) => (pagination.dataset[key] || '').replace('%s', value);
+            const ul = document.createElement('ul');
+
+            function addItem(text, target, ariaLabel, className) {
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+
+                button.type = 'button';
+                button.className = 'vehicle-pagination__button' + (className ? ' ' + className : '');
+                button.textContent = text;
+                button.dataset.page = target;
+
+                if (ariaLabel) {
+                    button.setAttribute('aria-label', ariaLabel);
+                }
+
+                if (target === page && !className) {
+                    button.setAttribute('aria-current', 'page');
+                }
+
+                button.disabled = target < 1 || target > total || (target === page && !!className);
+                li.appendChild(button);
+                ul.appendChild(li);
+            }
+
+            pagination.hidden = total < 2;
+            pagination.replaceChildren();
+
+            if (total < 2) {
+                return;
+            }
+
+            addItem('‹', page - 1, label('labelPrev'), 'vehicle-pagination__prev');
+
+            pageNumbers(page, total).forEach((number) => {
+                if (number === null) {
+                    const li = document.createElement('li');
+                    li.className = 'vehicle-pagination__gap';
+                    li.textContent = '…';
+                    li.setAttribute('aria-hidden', 'true');
+                    ul.appendChild(li);
+                } else {
+                    addItem(String(number), number, label('labelPage', number));
+                }
+            });
+
+            addItem('›', page + 1, label('labelNext'), 'vehicle-pagination__next');
+            pagination.appendChild(ul);
+
+            // Keep the keyboard focus in the pagination after a page change
+            if (hadFocus) {
+                (pagination.querySelector('[aria-current="page"]') || pagination.querySelector('button:not([disabled])'))?.focus();
+            }
         }
 
         function apply(updateHash = true) {
             const state = getState();
-            let visible = 0;
-
-            items.forEach((item) => {
-                const match = matches(item, state);
-                item.hidden = !match;
-                visible += match ? 1 : 0;
-            });
-
             const sorted = state.sort && sorters[state.sort] ? originalOrder.slice().sort(sorters[state.sort]) : originalOrder;
+            const matching = sorted.filter((item) => matches(item, state));
+            const visible = matching.length;
+            let shown = new Set(matching);
+
+            if (perPage > 0) {
+                const total = Math.ceil(visible / perPage);
+
+                page = Math.min(page, Math.max(total, 1));
+                shown = new Set(matching.slice((page - 1) * perPage, page * perPage));
+                renderPagination(total);
+            }
+
+            items.forEach((item) => (item.hidden = !shown.has(item)));
             sorted.forEach((item) => container.appendChild(item));
 
             ranges.forEach(updateRangeOutput);
@@ -228,7 +315,29 @@
         }
 
         // Events
-        [...selects, ...checkboxes, sort].filter(Boolean).forEach((control) => control.addEventListener('change', () => apply()));
+        // A changed filter or sorting starts on the first page
+        function update() {
+            page = 1;
+            apply();
+        }
+
+        [...selects, ...checkboxes, sort].filter(Boolean).forEach((control) => control.addEventListener('change', update));
+
+        pagination?.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-page]');
+
+            if (!button || button.disabled) {
+                return;
+            }
+
+            page = parseInt(button.dataset.page, 10);
+            apply();
+
+            // Show the start of the list if it has been scrolled out of view
+            if (container.getBoundingClientRect().top < 0) {
+                list.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+        });
 
         ranges.forEach((range) => {
             const [min, max] = getRangeInputs(range);
@@ -239,7 +348,7 @@
                     min.value = max.value;
                 }
 
-                apply();
+                update();
             });
 
             max.addEventListener('input', () => {
@@ -247,7 +356,7 @@
                     max.value = min.value;
                 }
 
-                apply();
+                update();
             });
         });
 
@@ -264,7 +373,7 @@
                 sort.value = '';
             }
 
-            apply();
+            update();
         });
 
         const toggle = list.querySelector('[data-vehicle-filter-toggle]');
@@ -278,8 +387,11 @@
                 body.hidden = !open;
             });
 
-            // Open the filters if a filter is active
-            if (location.hash.length > 1) {
+            // Open the filters if a filter is active (the page number is not a filter)
+            const active = new URLSearchParams(location.hash.slice(1));
+            active.delete('page');
+
+            if (active.toString() !== '') {
                 toggle.setAttribute('aria-expanded', 'true');
                 body.hidden = false;
             }

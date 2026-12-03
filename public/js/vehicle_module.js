@@ -274,6 +274,7 @@
 
         // Initialise Isotope
         listView.container.isotope(listView.options);
+        listView.initPagination();
 
         // show filters
         listView.btnShowFilters.click(function () {
@@ -532,6 +533,158 @@
         return obj['select'];
     };
 
+    // Pagination (only if the list element has a number of vehicles per page)
+    listView.initPagination = function () {
+        var nav = $('[data-md-pagination]').first(),
+            iso = listView.container.data('isotope'),
+            perPage = parseInt(nav.attr('data-per-page'), 10) || 0,
+            signature = null,
+            sortItems;
+
+        if (!iso || perPage < 1) {
+            return;
+        }
+
+        listView.pagination = {nav: nav, perPage: perPage, page: listView.getHashPage(), matches: []};
+
+        // Isotope filters and sorts all items; afterwards only the items of the current page are kept
+        sortItems = iso._sort;
+        iso._sort = function () {
+            var state = listView.pagination,
+                total,
+                current;
+
+            sortItems.call(this);
+
+            state.matches = this.filteredItems.slice();
+            current = $.map(state.matches, function (item) { return item.element.id || $(item.element).index(); }).join(',') + '|' + this.options.sortBy;
+
+            // A changed filter or sorting starts on the first page
+            if (null !== signature && current !== signature) {
+                state.page = 1;
+                listView.writeHashPage(1);
+            }
+
+            signature = current;
+            total = Math.max(1, Math.ceil(state.matches.length / state.perPage));
+            state.page = Math.min(Math.max(1, state.page), total);
+
+            this.filteredItems = state.matches.slice((state.page - 1) * state.perPage, state.page * state.perPage);
+            this.hide(state.matches.slice(0, (state.page - 1) * state.perPage).concat(state.matches.slice(state.page * state.perPage)));
+
+            // Marks matching items on other pages (see combineFilters())
+            $.each(this.items, function (i, item) {
+                $(item.element).toggleClass('md-page-hidden', item.isHidden && -1 !== state.matches.indexOf(item));
+            });
+
+            listView.renderPagination(total);
+        };
+
+        nav.on('click', 'button[data-page]', function () {
+            var state = listView.pagination,
+                top = listView.container.offset().top;
+
+            state.page = parseInt($(this).attr('data-page'), 10);
+            listView.writeHashPage(state.page);
+            iso.arrange();
+
+            // Show the start of the list if it has been scrolled out of view
+            if (top < $(window).scrollTop()) {
+                $('html, body').scrollTop(top - 20);
+            }
+        });
+
+        // Back/forward to another page
+        $(window).on('hashchange', function () {
+            var page = listView.getHashPage();
+
+            if (page !== listView.pagination.page) {
+                listView.pagination.page = page;
+                iso.arrange();
+            }
+        });
+
+        // Paginate without animation on page load
+        var duration = iso.options.transitionDuration;
+        iso.options.transitionDuration = 0;
+        iso.arrange();
+        iso.options.transitionDuration = duration;
+    };
+
+    listView.getHashPage = function () {
+        var matches = location.hash.match(/(?:^#|&)page=(\d+)/);
+
+        return matches ? Math.max(1, parseInt(matches[1], 10)) : 1;
+    };
+
+    // The page is added to the filter hash without triggering a hashchange event
+    listView.writeHashPage = function (page) {
+        var hash = location.hash.replace(/^#/, '').split('&').filter(function (part) {
+            return part && 0 !== part.indexOf('page=');
+        });
+
+        if (page > 1) {
+            hash.push('page=' + page);
+        }
+
+        history.replaceState(null, '', hash.length ? '#' + hash.join('&') : location.pathname + location.search);
+    };
+
+    listView.renderPagination = function (total) {
+        var state = listView.pagination,
+            nav = state.nav,
+            hadFocus = $.contains(nav[0], document.activeElement),
+            list = $('<ul>'),
+            last = 0;
+
+        function label(name, value) {
+            return (nav.attr('data-label-' + name) || '').replace('%s', value);
+        }
+
+        function addButton(text, page, ariaLabel, className) {
+            var button = $('<button type="button" class="md-pagination__button">')
+                .text(text)
+                .attr('data-page', page)
+                .attr('aria-label', ariaLabel)
+                .prop('disabled', page < 1 || page > total || (!!className && page === state.page));
+
+            if (className) {
+                button.addClass(className);
+            } else if (page === state.page) {
+                button.attr('aria-current', 'page');
+            }
+
+            list.append($('<li>').append(button));
+        }
+
+        nav.empty().prop('hidden', total < 2);
+
+        if (total < 2) {
+            return;
+        }
+
+        addButton('‹', state.page - 1, label('prev'), 'md-pagination__prev');
+
+        for (var i = 1; i <= total; i++) {
+            if (i === 1 || i === total || Math.abs(i - state.page) <= 1) {
+                if (i - last > 1) {
+                    list.append($('<li class="md-pagination__gap" aria-hidden="true">').text('…'));
+                }
+
+                addButton(String(i), i, label('page', i));
+                last = i;
+            }
+        }
+
+        addButton('›', state.page + 1, label('next'), 'md-pagination__next');
+        nav.append(list);
+
+        // Keep the keyboard focus in the pagination after a page change
+        if (hadFocus) {
+            nav.find('[aria-current="page"]').trigger('focus');
+        }
+    };
+
     listView.combineFilters = function (field) {
         $('.md-select:not(.sorting) option:not([value="*"])').hide();
 
@@ -540,7 +693,8 @@
         }
 
         setTimeout(function() {
-            $('.md-ads .item:visible').each(function() {
+            // Items on other pages of the pagination are hidden, but match the filters
+            $('.md-ads .item:visible, .md-ads .item.md-page-hidden').each(function() {
                 let filterClasses = $(this).attr('class').split(' ');
 
                 $.each( filterClasses, function( key, value ) {

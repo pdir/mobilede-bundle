@@ -9,6 +9,8 @@ declare(strict_types=1);
  *
  * /public/…   assets of the bundle (public/)
  * /backend/…  back end fixtures (tests/Frontend/fixtures/backend/)
+ * /legacy/…   legacy list fixtures (tests/Frontend/fixtures/legacy/)
+ * /jquery.js  jQuery (npm dev dependency, provided by Contao in a real installation)
  * /…          rendered pages (tests/Frontend/build/)
  */
 
@@ -24,6 +26,8 @@ if (str_contains($path, '..')) {
 $file = match (true) {
     str_starts_with($path, '/public/') => $root.$path,
     str_starts_with($path, '/backend/') => $root.'/tests/Frontend/fixtures'.$path,
+    str_starts_with($path, '/legacy/') => $root.'/tests/Frontend/fixtures'.$path,
+    '/jquery.js' === $path => $root.'/node_modules/jquery/dist/jquery.min.js',
     default => $root.'/tests/Frontend/build'.('/' === $path ? '/list.html' : $path),
 };
 

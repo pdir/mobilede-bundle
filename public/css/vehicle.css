@@ -254,6 +254,58 @@
   text-align: center;
 }
 
+/* ---------------------------------------------------------- Pagination */
+
+.vehicle-pagination {
+  margin-block-start: var(--vehicle-gap);
+}
+
+.vehicle-pagination ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle-pagination__button {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--vehicle-border);
+  border-radius: var(--vehicle-radius);
+  background: var(--vehicle-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vehicle-pagination__button:hover:not([disabled]),
+.vehicle-pagination__button:focus-visible {
+  border-color: var(--vehicle-accent);
+  color: var(--vehicle-accent);
+}
+
+.vehicle-pagination__button[aria-current="page"] {
+  border-color: var(--vehicle-accent);
+  background: var(--vehicle-accent);
+  color: var(--vehicle-accent-contrast);
+  cursor: default;
+}
+
+.vehicle-pagination__button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.vehicle-pagination__gap {
+  padding-inline: 0.25rem;
+  color: var(--vehicle-muted);
+}
+
 .vehicle-card {
   position: relative;
   display: flex;

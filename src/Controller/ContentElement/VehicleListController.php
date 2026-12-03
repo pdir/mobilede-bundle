@@ -114,6 +114,7 @@ class VehicleListController extends AbstractContentElementController
             'combine_filters' => (bool) $model->pdir_md_combine_filter,
             'shuffle' => (bool) $model->pdir_md_list_shuffle,
             'only_filter' => $onlyFilter,
+            'per_page' => $onlyFilter ? 0 : (int) $model->pdirVehicleFilterPerPage,
             'listing_url' => null !== $listingPage ? $this->generatePageUrl($listingPage) : '',
             'ranges' => array_keys(array_filter([
                 'price' => (bool) $model->pdir_md_priceSlider,

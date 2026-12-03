@@ -48,6 +48,7 @@ $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterByTypeOptions']['sync'] = 'A
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterFields'] = ['Fields', 'Please enter a comma separated list of the fields you want to list or use "*".'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterWhere'] = ['Condition', 'Hier können Sie eine Bedingung eingeben, um die Ergebnisse zu filtern (z.B. &lt;em&gt;specifics_gearbox=&#039;MANUAL_GEAR&#039;&lt;/em&gt; oder &lt;em&gt;vehicle_class!=&quot;Car&quot;&lt;/em&gt;).'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterSort'] = ['Order by', 'Here you can enter a comma separated list of fields to sort the results by.'];
+$GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterPerPage'] = ['Vehicles per page', 'Number of vehicles per page. The pages take the filters and the sorting into account. 0 shows all vehicles on one page.'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleFilterMaxItems'] = ['Maximum number', 'Here you can enter a maximum number, only so many vehicles will be displayed. 0 shows all vehicles.'];
 $GLOBALS['TL_LANG']['tl_content']['pdir_open_filter'] = ['Show filter unfolded', 'Activate the checkbox to show all filters expanded by default.'];
 $GLOBALS['TL_LANG']['tl_content']['pdirVehicleReaderForm'] = ['Contact form', 'Here you can select a contact form, which will be displayed in the detailed view.'];

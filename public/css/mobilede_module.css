@@ -1058,3 +1058,53 @@
     max-height: 150px;
   }
 }
+
+/* Pagination (vehicle_module.js) */
+.md-pagination {
+  margin: 20px 0;
+}
+
+.md-pagination ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-pagination__button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dcdfe3;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.md-pagination__button:hover:not([disabled]),
+.md-pagination__button:focus-visible {
+  border-color: #7abfbc;
+}
+
+.md-pagination__button[aria-current="page"] {
+  border-color: #7abfbc;
+  background: #7abfbc;
+  color: #1a1a1a; /* contrast with the light brand color */
+  font-weight: bold;
+  cursor: default;
+}
+
+.md-pagination__button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.md-pagination__gap {
+  padding: 0 4px;
+}
