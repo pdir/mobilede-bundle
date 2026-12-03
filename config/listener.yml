@@ -1,6 +1,7 @@
 services:
   _defaults:
     public: true
+    autowire: true
 
   pdir.mobileDe.listener.hooks:
     class: Pdir\MobileDeBundle\EventListener\HooksListener

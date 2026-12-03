@@ -1,0 +1,3 @@
+pdir_mobilede.backend_controller:
+  resource: ../src/Controller/Backend
+  type: attribute

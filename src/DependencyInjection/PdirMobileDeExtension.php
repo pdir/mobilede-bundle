@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace Pdir\MobileDeBundle\DependencyInjection;
 
+use Pdir\MobileDeBundle\Import\VehicleImporterInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -37,5 +38,12 @@ class PdirMobileDeExtension extends Extension
 
         $loader->load('listener.yml');
         $loader->load('services.yml');
+
+        // Tags the importers of the import bundles independently of how they load their
+        // services (#[AutoconfigureTag] on the interface is only read for resources)
+        $container
+            ->registerForAutoconfiguration(VehicleImporterInterface::class)
+            ->addTag(VehicleImporterInterface::TAG)
+        ;
     }
 }

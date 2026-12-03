@@ -27,14 +27,25 @@ use Contao\DataContainer;
 use Contao\System;
 use Pdir\MobileDeBundle\Controller\ContentElement\VehicleListController;
 use Pdir\MobileDeBundle\Controller\ContentElement\VehicleReaderController;
+use Pdir\MobileDeBundle\Import\VehicleImporterInterface;
 use Pdir\MobileDeBundle\Model\VehicleAccountModel;
 use Pdir\MobileDeBundle\Vehicle\VehicleRenderer;
 use Pdir\MobileDeBundle\Module\MobileDeSetup;
 use Pdir\MobileDeBundle\Util\WhereClauseValidator;
 use Pdir\MobileDeSyncBundle\Module\Sync;
+use Symfony\Component\DependencyInjection\Attribute\TaggedIterator;
 
 class DataContainerListener
 {
+    /**
+     * @param iterable<VehicleImporterInterface> $importers
+     */
+    public function __construct(
+        #[TaggedIterator(VehicleImporterInterface::TAG)]
+        private readonly iterable $importers = [],
+    ) {
+    }
+
     use ListenerHelperTrait;
 
     /**
@@ -173,6 +184,18 @@ class DataContainerListener
             $template->syncVersion = Sync::SYNC_VERSION;
         }
 
+        // The manual import runs the importers of all installed import bundles (mobile.de, Syscara, …)
+        $router = System::getContainer()->get('router');
+        $template->importUrl = '';
+
+        if ($this->hasImporters()) {
+            $template->extMode = 'FULL';
+            $template->importUrl = $router->generate('pdir_vehicle_backend_import');
+        } elseif (class_exists(Sync::class)) {
+            // mobile.de sync bundle without VehicleImporterInterface (before 3.10)
+            $template->importUrl = $router->generate('contao_backend').'/vehicle_import';
+        }
+
         $template->arrEditions = [
             'free' => [
                 'price' => 0,
@@ -190,6 +213,15 @@ class DataContainerListener
         $template->arrLANG = $GLOBALS['TL_LANG']['MOD']['vehicle'];
 
         return $template->parse();
+    }
+
+    private function hasImporters(): bool
+    {
+        foreach ($this->importers as $importer) {
+            return true;
+        }
+
+        return false;
     }
 
     #[AsCallback(table: 'tl_vehicle', target: 'list.label.label')]

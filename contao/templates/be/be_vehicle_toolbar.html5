@@ -6,11 +6,11 @@
         <?= $GLOBALS['TL_LANG']['MOD']['vehicle_show'][0] ?>
       </a>
     </div>
-    <div class="button<?php if($this->extMode == 'FREE'): ?> inactive" title="inactive in free version"<?php else: ?>"<?php endif; ?>>
-      <form action="<?= Contao\System::getContainer()->get('router')->generate('contao_backend') ?>/vehicle_import" method="post">
+    <div class="button<?php if(!$this->importUrl): ?> inactive" title="inactive in free version"<?php else: ?>"<?php endif; ?>>
+      <form action="<?= $this->importUrl ?: '#' ?>" method="post">
         <input type="hidden" name="FORM_SUBMIT" value="vehicle_import">
         <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->requestToken ?>">
-        <button type="submit" class="vehicle-toolbar-button"<?php if($this->extMode == 'FREE'): ?> disabled<?php endif; ?>>
+        <button type="submit" class="vehicle-toolbar-button"<?php if(!$this->importUrl): ?> disabled<?php endif; ?>>
           <img src="bundles/pdirmobilede/img/icon_index.png" alt="" width="30" height="30" />
           <?= $GLOBALS['TL_LANG']['MOD']['vehicleSetup']['label']['runImport']  ?>
         </button>
