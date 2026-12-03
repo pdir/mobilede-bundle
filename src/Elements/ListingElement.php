@@ -37,6 +37,7 @@ use Pdir\MobileDeBundle\Util\VehicleDataEncoder;
 use Pdir\MobileDeBundle\Util\WhereClauseValidator;
 use Psr\Log\LogLevel;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingExceptionInterface;
 
 /**
  * Provide methods to render content element "vehicle listing".
@@ -741,6 +742,11 @@ class ListingElement extends ContentElement
 
     protected function getReaderPageLink($pageId)
     {
+        // Vehicles without alias (e.g. old imports or manually created records) have no detail URL
+        if ('' === (string) $pageId) {
+            return '';
+        }
+
         $paramString = sprintf(
             '/%s/%s',
             self::PARAMETER_KEY,
@@ -764,7 +770,12 @@ class ListingElement extends ContentElement
             return '';
         }
 
-        return $readerPage->getFrontendUrl($paramString);
+        try {
+            return $readerPage->getFrontendUrl($paramString);
+        } catch (RoutingExceptionInterface) {
+            // Do not break the whole list because of a single vehicle
+            return '';
+        }
     }
 
     protected function getFilterClasses($ad)

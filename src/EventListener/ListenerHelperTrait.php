@@ -47,6 +47,11 @@ trait ListenerHelperTrait
 
     protected function getReaderPageLink($pageId, $readerPageId, bool $absolute = false): string|null
     {
+        // Vehicles without alias have no detail URL (e.g. in the sitemap)
+        if ('' === (string) $pageId) {
+            return null;
+        }
+
         $paramString = sprintf(
             '/%s/%s',
             self::PARAMETER_KEY,
