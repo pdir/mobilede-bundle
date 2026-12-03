@@ -216,6 +216,7 @@ $list = static function (array $rows, array $settings = []) use ($formatter, $fi
             'shuffle' => false,
             'only_filter' => false,
             'per_page' => 0,
+            'eager_images' => 0,
             'listing_url' => '/list.html',
             'ranges' => ['price', 'power', 'mileage'],
             'add_css' => true,
@@ -249,6 +250,7 @@ $page('list-shuffle.html', '@Contao/content_element/vehicle_list.html.twig', $li
 $page('list-only-filter.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['only_filter' => true, 'open_filters' => true]), 'Nur Filter');
 $page('list-paged.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['per_page' => 2]), 'Liste mit Seiten');
 $page('list-paged-hidden-filters.html', '@Contao/content_element/vehicle_list/redesign.html.twig', $list($rows, ['per_page' => 4, 'hide_filters' => true]), 'Liste mit Seiten ohne Filter');
+$page('list-eager.html', '@Contao/content_element/vehicle_list.html.twig', $list($rows, ['eager_images' => 2]), 'Liste mit sofort geladenen Bildern');
 $page('list-empty.html', '@Contao/content_element/vehicle_list.html.twig', $list([]), 'Leere Liste');
 
 // Detail pages

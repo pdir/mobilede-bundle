@@ -42,7 +42,7 @@
                         <div data-vehicle-item{% for facet, value in vehicle.facets %} data-facet-{{ facet }}="{{ value }}"{% endfor %} data-price="{{ vehicle.sort.price }}" data-power="{{ vehicle.sort.power }}" data-mileage="{{ vehicle.sort.mileage }}"></div>
                     {% else %}
                         {# Only the first page is visible until vehicle-list.js has run (no layout shift) #}
-                        {% with {card_attributes: attrs().set('hidden', true, settings.per_page|default(0) > 0 and loop.index > settings.per_page)} %}
+                        {% with {card_attributes: attrs().set('hidden', true, settings.per_page|default(0) > 0 and loop.index > settings.per_page), eager_image: loop.index <= settings.eager_images|default(0), high_priority_image: loop.first and settings.eager_images|default(0) > 0} %}
                             {{ block('vehicle_card_component') }}
                         {% endwith %}
                     {% endif %}

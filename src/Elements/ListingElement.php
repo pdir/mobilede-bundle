@@ -51,6 +51,7 @@ use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingExceptionIn
  * @property string $pdirVehicleFilterByAccount
  * @property int    $pdirVehicleFilterMaxItems
  * @property int    $pdirVehicleFilterPerPage
+ * @property int    $pdirVehicleEagerImages
  */
 class ListingElement extends ContentElement
 {
@@ -301,11 +302,15 @@ class ListingElement extends ContentElement
     protected function renderAdItem($arrAds): array
     {
         $arrReturn = [];
+        $eagerImages = (int) $this->pdirVehicleEagerImages;
 
         foreach ($arrAds as $ad) {
             if (isset($ad['published']) && '1' !== (string) $ad['published']) {
                 continue;
             }
+
+            // The first images are loaded immediately (above the fold)
+            $eager = \count($arrReturn) < $eagerImages;
 
             // Data is imported from external APIs and must be encoded before the output
             $ad = VehicleDataEncoder::encodeRow($ad);
@@ -366,6 +371,13 @@ class ListingElement extends ContentElement
 
                     $objFilterTemplate->image = true;
                     $figure?->applyLegacyTemplateData($objFilterTemplate, null, $this->floating);
+
+                    // Overrides the lazy loading of the image size
+                    if ($eager && \is_array($objFilterTemplate->picture) && isset($objFilterTemplate->picture['img'])) {
+                        $picture = $objFilterTemplate->picture;
+                        $picture['img']['loading'] = 'eager';
+                        $objFilterTemplate->picture = $picture;
+                    }
                 }
             }
 
@@ -734,6 +746,7 @@ class ListingElement extends ContentElement
                 $objFilterTemplate->groundPlan = $objFile?->path;
             }
 
+            $objFilterTemplate->imageLoading = $eager ? 'eager' : 'lazy';
             $arrReturn[] = $objFilterTemplate->parse();
         }
 

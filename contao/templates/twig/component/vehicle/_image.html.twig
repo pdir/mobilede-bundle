@@ -4,14 +4,22 @@
 
     Mandatory variables:
         @var array vehicle  formatted vehicle
+
+    Optional variables:
+        @var bool eager_image          load the image immediately (no lazy loading)
+        @var bool high_priority_image  fetchpriority="high" (first image, LCP)
 #}
 
 {% use '@Contao/component/_figure.html.twig' %}
 {% trans_default_domain 'contao_default' %}
 
 {% block vehicle_image_component %}
+    {% set eager_image = eager_image|default(false) %}
+    {% set high_priority_image = eager_image and high_priority_image|default(false) %}
+
     {% if vehicle.figure|default %}
-        {% with {figure: vehicle.figure} %}{{ block('figure_component') }}{% endwith %}
+        {# Overrides the lazy loading of the image size #}
+        {% with {figure: vehicle.figure, img_attributes: eager_image ? attrs().set('loading', 'eager').set('fetchpriority', 'high', high_priority_image) : null} %}{{ block('figure_component') }}{% endwith %}
     {% elseif vehicle.images|default([])|length %}
         {% set sizes = vehicle.images|first %}
         {% set src = sizes.l ?? sizes.xl ?? sizes.m ?? sizes.xxl ?? sizes.s ?? sizes|first %}
@@ -20,11 +28,11 @@
             {% if sizes[size] is defined %}{% set srcset = srcset|merge([sizes[size] ~ ' ' ~ density]) %}{% endif %}
         {% endfor %}
         <figure class="vehicle-image">
-            <img src="{{ src }}"{% if srcset|length > 1 %} srcset="{{ srcset|join(', ') }}"{% endif %} alt="{{ vehicle.name }}" loading="lazy" decoding="async">
+            <img src="{{ src }}"{% if srcset|length > 1 %} srcset="{{ srcset|join(', ') }}"{% endif %} alt="{{ vehicle.name }}"{% if not eager_image %} loading="lazy"{% endif %}{% if high_priority_image %} fetchpriority="high"{% endif %} decoding="async">
         </figure>
     {% else %}
         <figure class="vehicle-image vehicle-image--placeholder">
-            <img src="{{ asset('img/fahrzeugmanager_platzhalter.jpg', 'pdir_mobile_de') }}" alt="{{ 'pdirMobileDe.twig.placeholder_alt'|trans }}" loading="lazy" decoding="async">
+            <img src="{{ asset('img/fahrzeugmanager_platzhalter.jpg', 'pdir_mobile_de') }}" alt="{{ 'pdirMobileDe.twig.placeholder_alt'|trans }}"{% if not eager_image %} loading="lazy"{% endif %} decoding="async">
         </figure>
     {% endif %}
 {% endblock %}

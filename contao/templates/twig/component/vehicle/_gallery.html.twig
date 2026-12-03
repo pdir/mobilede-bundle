@@ -22,7 +22,8 @@
             <div class="vehicle-gallery__track" data-vehicle-gallery-track tabindex="0">
                 {% for figure in figures %}
                     <div class="vehicle-gallery__slide" role="group" aria-roledescription="slide" aria-label="{{ 'pdirMobileDe.twig.gallery_image'|trans([loop.index, total]) }}">
-                        {{ block('figure_component') }}
+                        {# The first image is visible immediately (LCP), the others follow the image size #}
+                        {% with {img_attributes: loop.first ? attrs().set('loading', 'eager').set('fetchpriority', 'high') : null} %}{{ block('figure_component') }}{% endwith %}
                     </div>
                 {% endfor %}
                 {% for sizes in api_images %}
@@ -34,7 +35,7 @@
                     {% endfor %}
                     <div class="vehicle-gallery__slide" role="group" aria-roledescription="slide" aria-label="{{ 'pdirMobileDe.twig.gallery_image'|trans([index, total]) }}">
                         <figure class="vehicle-image">
-                            <img src="{{ src }}"{% if srcset|length > 1 %} srcset="{{ srcset|join(', ') }}"{% endif %} alt="{{ vehicle.name }}"{% if index > 1 %} loading="lazy"{% endif %} decoding="async">
+                            <img src="{{ src }}"{% if srcset|length > 1 %} srcset="{{ srcset|join(', ') }}"{% endif %} alt="{{ vehicle.name }}"{% if index > 1 %} loading="lazy"{% else %} fetchpriority="high"{% endif %} decoding="async">
                         </figure>
                     </div>
                 {% endfor %}

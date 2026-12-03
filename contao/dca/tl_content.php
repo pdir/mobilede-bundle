@@ -25,7 +25,7 @@ $strTable = 'tl_content';
  */
 
 // The fields of the renderer are adjusted in DataContainerListener::adjustRendererPalettes()
-$GLOBALS['TL_DCA'][$strTable]['palettes']['mobileDeList'] = '{type_legend},type,headline;{md_settings_legend},pdirVehicleFilterByAccount,pdir_md_readerPage,pdir_md_listingPage,pdir_md_show_gross_price,pdir_md_show_net_price,size;{md_filters_legend},pdirVehicleFilterFields,pdirVehicleFilterWhere,pdirVehicleFilterMaxItems,pdirVehicleFilterPerPage,pdirVehicleFilterSort,pdir_md_hideFilters,pdir_open_filter,pdir_md_combine_filter,pdir_md_list_shuffle,pdir_md_priceSlider,pdir_md_powerSlider,pdir_md_mileageSlider,pdir_md_only_filter;{md_template_legend},pdirVehicleRenderer,customTpl,pdir_md_listTemplate,pdir_md_itemTemplate,pdir_md_removeModuleCss,pdir_md_removeModuleJs;{md_debug_legend},pdir_md_enableDebugMode;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop;';
+$GLOBALS['TL_DCA'][$strTable]['palettes']['mobileDeList'] = '{type_legend},type,headline;{md_settings_legend},pdirVehicleFilterByAccount,pdir_md_readerPage,pdir_md_listingPage,pdir_md_show_gross_price,pdir_md_show_net_price,size,pdirVehicleEagerImages;{md_filters_legend},pdirVehicleFilterFields,pdirVehicleFilterWhere,pdirVehicleFilterMaxItems,pdirVehicleFilterPerPage,pdirVehicleFilterSort,pdir_md_hideFilters,pdir_open_filter,pdir_md_combine_filter,pdir_md_list_shuffle,pdir_md_priceSlider,pdir_md_powerSlider,pdir_md_mileageSlider,pdir_md_only_filter;{md_template_legend},pdirVehicleRenderer,customTpl,pdir_md_listTemplate,pdir_md_itemTemplate,pdir_md_removeModuleCss,pdir_md_removeModuleJs;{md_debug_legend},pdir_md_enableDebugMode;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop;';
 $GLOBALS['TL_DCA'][$strTable]['palettes']['mobileDeReader'] = '{type_legend},type,headline;{md_settings_legend},pdirVehicleFilterByAccount,pdirVehicleReaderForm;{source_legend},size,fullsize;{md_template_legend},pdirVehicleRenderer,customTpl,pdir_md_removeModuleCss,pdir_md_removeModuleJs;{md_debug_legend},pdir_md_enableDebugMode;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop;';
 
 /*
@@ -268,6 +268,14 @@ $GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleFilterMaxItems'] = [
     'inputType' => 'text',
     'eval' => ['rgxp' => 'natural', 'maxlength' => 10, 'tl_class' => 'w50'],
     'sql' => "int(10) unsigned NOT NULL default 0",
+];
+
+// The first images of the list are loaded immediately (above the fold, Largest Contentful Paint)
+$GLOBALS['TL_DCA'][$strTable]['fields']['pdirVehicleEagerImages'] = [
+    'exclude' => true,
+    'inputType' => 'text',
+    'eval' => ['rgxp' => 'natural', 'maxlength' => 2, 'tl_class' => 'w50'],
+    'sql' => "smallint(5) unsigned NOT NULL default 0",
 ];
 
 // The vehicles are paginated in the browser together with the filters (vehicle-list.js, vehicle_module.js)
