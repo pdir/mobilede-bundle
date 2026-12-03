@@ -16,12 +16,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # LTS, lowest supported version (Doctrine DBAL 3)
           - php: '8.2'
             contao: '5.3.*'
+          # LTS, current version
           - php: '8.3'
-            contao: '5.3.*'
+            contao: '5.7.*'
           - php: '8.4'
-            contao: '^5.5'
+            contao: '5.7.*'
+          - php: '8.5'
+            contao: '5.7.*'
+          # Latest 5.x release (early warning for the next minor version)
+          - php: '8.5'
+            contao: '^5.7'
     steps:
       - uses: actions/checkout@v4
 
