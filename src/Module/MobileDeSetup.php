@@ -33,6 +33,7 @@ use Contao\System;
 use Doctrine\DBAL\Connection;
 use Pdir\MobileDeBundle\Util\DemoDataSqlParser;
 use Psr\Log\LogLevel;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Security\Csrf\CsrfToken;
 
 class MobileDeSetup extends BackendModule
@@ -171,7 +172,8 @@ class MobileDeSetup extends BackendModule
     {
         $container = System::getContainer();
 
-        $response = $container->get('http_client')->request(
+        // The "http_client" service is private, so it cannot be fetched from the container
+        $response = HttpClient::create()->request(
             'GET',
             self::$apiUrl.'demodata/'.rawurlencode(self::VERSION).'/'.rawurlencode($this->strDomain),
             ['timeout' => 30, 'max_duration' => 120],
