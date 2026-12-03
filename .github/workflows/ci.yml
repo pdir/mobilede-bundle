@@ -42,8 +42,9 @@ jobs:
       - name: PHPStan
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
+      # Abandoned packages of Contao itself (e.g. doctrine/annotations) are only reported
       - name: Security audit
-        run: composer audit --no-dev
+        run: composer audit --no-dev --abandoned=report
 
   frontend:
     name: Frontend (Playwright)

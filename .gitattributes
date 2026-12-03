@@ -7,3 +7,4 @@
 /package-lock.json   export-ignore
 /playwright.config.mjs export-ignore
 /phpstan.neon        export-ignore
+/phpunit.xml.dist    export-ignore

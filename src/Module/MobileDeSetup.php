@@ -41,7 +41,7 @@ class MobileDeSetup extends BackendModule
     /**
      * mobilede version.
      */
-    public const VERSION = '3.10.0';
+    public const VERSION = '3.10.1';
 
     /**
      * Extension mode.

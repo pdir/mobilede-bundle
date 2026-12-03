@@ -89,7 +89,10 @@ class VehicleFinderTest extends TestCase
 
         $connection = $this->createMock(Connection::class);
         $connection->method('createSchemaManager')->willReturn($schemaManager);
-        $connection->method('quoteSingleIdentifier')->willReturnCallback(static fn (string $id) => '`'.$id.'`');
+        // quoteSingleIdentifier() exists since Doctrine DBAL 4.3 (Contao 5.3 may use DBAL 3)
+        /** @var string $quoteMethod */
+        $quoteMethod = method_exists(Connection::class, 'quoteSingleIdentifier') ? 'quoteSingleIdentifier' : 'quoteIdentifier';
+        $connection->method($quoteMethod)->willReturnCallback(static fn (string $id) => '`'.$id.'`');
 
         $parser = $this->createMock(InsertTagParser::class);
         $parser->method('replaceInline')->willReturnArgument(0);

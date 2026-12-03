@@ -84,7 +84,7 @@ class VehicleFinder
             $select = '*';
         } else {
             $fields = array_values(array_unique([...$fields, ...array_intersect(self::REQUIRED_FIELDS, $columns)]));
-            $select = implode(', ', array_map($this->connection->quoteSingleIdentifier(...), $fields));
+            $select = implode(', ', array_map($this->quoteIdentifier(...), $fields));
         }
 
         $customWhere = $this->getCustomWhere($criteria);
@@ -111,7 +111,7 @@ class VehicleFinder
             $direction = isset($sort[1]) && 'DESC' === strtoupper($sort[1]) ? ' DESC' : '';
 
             if (\in_array($sort[0], $columns, true)) {
-                $sql .= ' ORDER BY '.$this->connection->quoteSingleIdentifier($sort[0]).$direction;
+                $sql .= ' ORDER BY '.$this->quoteIdentifier($sort[0]).$direction;
             }
         }
 
@@ -192,5 +192,19 @@ class VehicleFinder
 
         // Do not show any vehicles instead of ignoring the condition
         return '1=0';
+    }
+
+    /**
+     * Quotes a column name (already validated against the columns of tl_vehicle).
+     * quoteSingleIdentifier() exists since Doctrine DBAL 4.3, quoteIdentifier() is
+     * deprecated there; Contao 5.3 may still use DBAL 3.
+     */
+    private function quoteIdentifier(string $identifier): string
+    {
+        if (method_exists($this->connection, 'quoteSingleIdentifier')) {
+            return $this->connection->quoteSingleIdentifier($identifier);
+        }
+
+        return $this->connection->quoteIdentifier($identifier);
     }
 }

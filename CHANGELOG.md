@@ -11,6 +11,11 @@ Types of changes
 )
 
 
+### [3.10.1](https://github.com/pdir/mobilede-bundle/tree/3.10.1) – 2026-12-03
+
+- [Fixed] The Twig vehicle list failed with Doctrine DBAL 3 (e.g. Contao 5.3), because `Connection::quoteSingleIdentifier()` only exists since DBAL 4.3.
+- [Changed] CI: the PHPUnit configuration is committed as `phpunit.xml.dist`; `composer audit` only reports abandoned packages of Contao.
+
 ### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-03
 
 **Upgrade notes:** existing elements keep the legacy templates and the database is migrated automatically (run the database update in the Contao Manager or `contao:migrate`). Because of the security fixes, please check the following after the update:
