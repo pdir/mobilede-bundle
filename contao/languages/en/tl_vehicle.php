@@ -463,6 +463,7 @@ $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker'] = ['Emission Sticke
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_GREEN'] = '4 (Green)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_YELLOW'] = '3 (Yellow)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_RED'] = '2 (Red)';
+$GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_NONE'] = '1 (None)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['NONE'] = '1 (No emisson sticker)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_europallet_storage_spaces'] = ['Europallet Storage Spaces', 'Here you can enter the information about how many europallets suit in the vehicle.'];
 $GLOBALS['TL_LANG'][$strTable]['specifics_exhaust_inspection'] = ['Next Exhaust Inspection', 'Here you can choose the date of the next exhaust inspection.'];

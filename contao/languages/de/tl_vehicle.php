@@ -453,6 +453,7 @@ $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker'] = ['Feinstaubplaket
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_GREEN'] = '4 (Grün)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_YELLOW'] = '3 (Gelb)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_RED'] = '2 (Rot)';
+$GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['EMISSIONSSTICKER_NONE'] = '1 (Keine)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_emission_sticker']['options']['NONE'] = '1 (Keine)';
 $GLOBALS['TL_LANG'][$strTable]['specifics_europallet_storage_spaces'] = ['Anzahl der Europaletten', 'Geben Sie hier die Anzahl der Europaletten ein, die in das Fahrzeug hineinpassen.'];
 $GLOBALS['TL_LANG'][$strTable]['specifics_exhaust_inspection'] = ['Nächste Abgasuntersuchung', 'Wählen Sie hier das Datum der nächsten Abgasuntersuchung aus.'];

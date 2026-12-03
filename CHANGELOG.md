@@ -48,6 +48,7 @@ Types of changes
 - [Fixed] The module info in the vehicle list is shown again after filtering, sorting or paging (Turbo frame updates) and is placed below the pagination.
 - [Changed] The links to the full version point to https://pdir.de/mobilede.html; the "Sponsored by" link of the free edition has `rel="sponsored"`.
 - [Changed] The help texts of the account options "Visible" and "Enable cron" name the import command of each interface and the required crontab entry for `contao:cron`.
+- [Fixed] Added the missing translation of the emission sticker value `EMISSIONSSTICKER_NONE` ("1 (Keine)").
 - [Fixed] The demo data download failed in Contao 5, because the private `http_client` service was fetched from the container.
 - [Fixed] The legacy list no longer fails with a `RouteParametersException` if a vehicle has no alias; such vehicles are listed without a link to the detail page and are skipped in the sitemap.
 - [Fixed] Values in the technical data of the detail page are hyphenated instead of being broken at any character in narrow columns.
