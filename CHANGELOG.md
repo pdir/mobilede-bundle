@@ -13,6 +13,14 @@ Types of changes
 
 ### [3.10.0](https://github.com/pdir/mobilede-bundle/tree/3.10.0) – 2026-12-03
 
+**Upgrade notes:** existing elements keep the legacy templates and the database is migrated automatically (run the database update in the Contao Manager or `contao:migrate`). Because of the security fixes, please check the following after the update:
+
+1. **Custom SQL condition of the vehicle list:** conditions with functions, subqueries or columns of other tables are rejected now. The list then shows no vehicles and the error log contains "Invalid vehicle list condition in content element ID …". Rewrite the condition with columns of tl_vehicle, literals and comparison operators.
+2. **Customized legacy templates** (`ce_mobilede_*`): imported vehicle data is HTML encoded before it reaches the template and descriptions are sanitized (no scripts, images or media). Remove own `htmlspecialchars()`/`StringUtil::specialchars()` calls on these values to avoid double encoding.
+3. **Unpublished vehicles** are no longer shown in the list, the reader (except in the front end preview), the `{{mobileDe::…}}` insert tag and the sitemap.
+4. **Removed:** the list option "Search" (`pdirVehicleFilterSearch`), the back end template `be_mobilede_setup` and the development files of Isotope in `public/vendor/isotope` (`dist/isotope.pkgd.min.js` is still included).
+5. **Import bundles:** the manual import runs the importers of all import bundles; update `pdir/mobilede-sync-bundle` and `pdir/vehicle-syscara-import` to their versions with `VehicleImporterInterface` support.
+
 - [Security] The demo data import empties the vehicle table only via a POST request with a valid request token and only for administrators (CSRF protection).
 - [Security] The demo data SQL file is no longer executed. Only `INSERT INTO tl_vehicle` statements with literal values are parsed and inserted with prepared statements; only images are extracted from the archive.
 - [Security] The custom SQL condition of the vehicle list is validated (only columns of tl_vehicle, literals, comparison operators, AND/OR/NOT, IN, LIKE, BETWEEN, IS NULL). It can only be changed by administrators. Type, account and limit are passed as parameters.
